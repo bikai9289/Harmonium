@@ -37,6 +37,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Use an explicit 301 (Next.js permanent: true defaults to 308).
+      { source: '/notes', destination: '/harmonium-notes', statusCode: 301 },
+      { source: '/en/notes', destination: '/harmonium-notes', statusCode: 301 },
       {
         source: '/:path*',
         has: [
@@ -67,7 +70,6 @@ const nextConfig = {
         { source: '/online-harmonium', destination: '/en/online-harmonium' },
         { source: '/virtual-harmonium', destination: '/en/virtual-harmonium' },
         { source: '/harmonium-notes', destination: '/en/harmonium-notes' },
-        { source: '/notes', destination: '/en/notes' },
         { source: '/laptop-harmonium', destination: '/en/laptop-harmonium' },
         { source: '/tutorial', destination: '/en/tutorial' },
         { source: '/songs', destination: '/en/songs' },

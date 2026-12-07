@@ -1,7 +1,7 @@
 import { setRequestLocale } from 'next-intl/server';
 
-import { envConfigs } from '@/config';
 import { routing } from '@/core/i18n/config';
+import { envConfigs } from '@/config';
 import { HarmoniumHome } from '@/shared/blocks/harmonium/home';
 import {
   absoluteUrl,
@@ -287,7 +287,7 @@ const copy = {
       },
       {
         title: '音名',
-        href: '/notes',
+        href: '/harmonium-notes',
         description: '查看 Sargam、西方音名、快捷键和入门练习方式。',
       },
       {
@@ -366,7 +366,8 @@ const copy = {
       {
         title: '打开 Practice Workbench',
         href: '/keyboard',
-        description: '进入完整键盘，使用 recording takes、notation、presets 和 sessions。',
+        description:
+          '进入完整键盘，使用 recording takes、notation、presets 和 sessions。',
       },
     ],
     intentTitle: '练习场景',
@@ -398,7 +399,7 @@ const copy = {
     guides: [
       {
         title: 'Web Harmonium 键位与音名',
-        href: '/notes',
+        href: '/harmonium-notes',
         description: '查看 23 键布局、快捷键，以及 Sargam 和西方音名关系。',
       },
       {
@@ -499,7 +500,7 @@ export default async function LandingPage({
   };
 
   const serverHero = (
-    <div className="mx-auto min-w-0 max-w-5xl space-y-2.5 text-center">
+    <div className="mx-auto max-w-5xl min-w-0 space-y-2.5 text-center">
       <h1 className="font-serif text-3xl leading-[1.08] font-bold text-balance text-[#2a1f1a] sm:text-5xl lg:text-[46px]">
         {pageCopy.title}
       </h1>

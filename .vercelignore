@@ -10,6 +10,8 @@ build
 # Development
 .env.local
 .env.development
+.env
+.env.*
 
 # Testing
 coverage
@@ -25,6 +27,10 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Local files
+.codex
+.chats
+tmp
+/docs
 .DS_Store
 *.db
 *.db-shm

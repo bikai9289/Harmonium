@@ -150,21 +150,21 @@ export const harmoniumSeoLandingContent = {
     eyebrow: 'Harmonium notes',
     keywords:
       'harmonium notes, Sargam notes, Sa Re Ga Ma, harmonium keyboard notes, web harmonium notes, alankar',
-    primaryHref: '/keyboard?practice=alankar',
-    primaryLabel: 'Practice alankar',
+    primaryHref: '/harmonium-notes#playable-notes',
+    primaryLabel: 'Hear the notes',
     quickPath: [
       'Review Sa Re Ga Ma, western note names, and Komal or Tivra variants.',
       'Play each note, then rehearse ascending, descending, and alankar patterns.',
       'Open the keyboard workbench when you are ready to use the notes in a guided alankar exercise.',
     ],
-    title: 'Harmonium Notes - Sa Re Ga Ma, Alankar, and Keyboard Mapping',
+    title: 'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF',
     sections: [
       {
         title: 'The core Sa Re Ga Ma notes',
         description:
           'Start with Sa, Re, Ga, Ma, Pa, Dha, Ni, and upper Sa before adding altered notes.',
         points: [
-          'Sa / C',
+          'Sa / C (when Sa = C)',
           'Re / D',
           'Ga / E',
           'Ma / F',
@@ -186,7 +186,7 @@ export const harmoniumSeoLandingContent = {
       {
         title: 'Move from reference to playing',
         description:
-          'Use this guide as the explanation layer, then open the playable notes or full keyboard for live practice.',
+          'Use this guide as the explanation layer, then use the interactive map below or open the full keyboard for live practice.',
       },
     ],
     faqs: [
@@ -198,12 +198,12 @@ export const harmoniumSeoLandingContent = {
       {
         question: 'What are Komal and Tivra notes?',
         answer:
-          'Komal notes are lowered forms and Tivra Ma is a raised Ma. They appear on black keys in the browser layout.',
+          'Komal notes are lowered forms and Tivra Ma is a raised Ma. With Sa set to C, the altered notes appear on black keys; their positions change with the tonic.',
       },
       {
         question: 'Can I hear each note?',
         answer:
-          'Yes. Open the playable notes page to click individual notes and hear their pitch.',
+          'Yes. Scroll to the interactive note map on this page to click individual notes and hear their pitch.',
       },
       {
         question: 'Can I practice alankar with these notes?',

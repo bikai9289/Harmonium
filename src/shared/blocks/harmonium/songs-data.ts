@@ -34,8 +34,8 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     artist: 'Aashiqui 2 (Arijit Singh)',
     category: 'Bollywood',
     difficulty: 'Easy',
-    scale: 'C / C# Minor (Komal Ga, Dha, Ni)',
-    ragaOrThaat: 'Asavari Thaat',
+    scale: 'C-based practice excerpt (mixed Ga and komal Ga)',
+    ragaOrThaat: 'Simplified practice arrangement',
     tempoBpm: 94,
     transpose: 0,
     summary:
@@ -45,9 +45,9 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     keywords:
       'tum hi ho harmonium notes, tum hi ho sargam notes, tum hi ho web harmonium, aashiqui 2 harmonium notes',
     tips: [
-      'Use Komal Ga (D# / key 5) and Komal Ni (A# / key 9) for the emotional minor feel.',
+      'This excerpt mixes Ga and komal Ga, and uses komal Dha in the chorus. Follow each printed pitch rather than assuming a fixed minor scale.',
       'Start at 0.6x or 0.8x speed and hold the final note of each phrase smoothly before moving on.',
-      'Turn on the Sa–Pa Tanpura drone to keep your pitch grounded while singing along.',
+      'Use a quiet Sa-Pa drone to keep the reference tonic steady.',
     ],
     lines: [
       {
@@ -98,7 +98,7 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
       {
         question: 'Which scale is easiest for playing Tum Hi Ho on harmonium?',
         answer:
-          'Practicing with C as Sa (using Komal Ga and Komal Dha) makes the key layout easy to read on a laptop keyboard. Use Transpose +1 or +5 to match the original vocal key.',
+          'This practice excerpt uses C as Sa, with mixed Ga and komal Ga. Transpose shifts every sounding note by a semitone per step; choose a comfortable key rather than assuming it matches a particular recording.',
       },
       {
         question: 'Can I play Tum Hi Ho on a laptop keyboard?',
@@ -600,7 +600,8 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     ],
     faqs: [
       {
-        question: 'Can I switch between Sargam and Western notes for Tujhe Dekha To?',
+        question:
+          'Can I switch between Sargam and Western notes for Tujhe Dekha To?',
         answer:
           'Yes. Toggle the Labels control on the harmonium keyboard at any time to view C D E F G or Sa Re Ga Ma Pa.',
       },
@@ -679,7 +680,7 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     keywords:
       'kesariya harmonium notes, kesariya sargam notes, brahmastra harmonium notes',
     tips: [
-      'Practice the rising Sa–Ga–Pa hook slowly before bringing it up to full tempo.',
+      'Practice the rising Ga-Pa-Dha movement slowly before joining the two example phrases.',
     ],
     lines: [
       {
@@ -861,7 +862,7 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     keywords:
       'hanuman chalisa harmonium notes, hanuman chalisa sargam notes, devotional harmonium notes',
     tips: [
-      'Most verses repeat the same 2-line melody—once you learn Doha & Chaupai 1, you can play the entire Chalisa.',
+      'Learn the two example phrases separately. This excerpt does not include all verses, and devotional tunes vary between recordings.',
     ],
     lines: [
       {
@@ -1058,7 +1059,8 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     ],
     faqs: [
       {
-        question: 'Is Hey Ram Hey Ram suitable for complete harmonium beginners?',
+        question:
+          'Is Hey Ram Hey Ram suitable for complete harmonium beginners?',
         answer:
           'Yes. Its slow tempo and five-note range make it one of the easiest devotional songs to play and sing together.',
       },
@@ -1167,7 +1169,8 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
     ],
     faqs: [
       {
-        question: 'Does Tera Ban Jaunga use all white keys in this arrangement?',
+        question:
+          'Does Tera Ban Jaunga use all white keys in this arrangement?',
         answer:
           'Yes. This C-scale arrangement stays on natural white keys so beginners can focus on smooth melody flow.',
       },
@@ -1224,7 +1227,7 @@ export const HARMONIUM_SONGS: HarmoniumSong[] = [
       {
         question: 'Which scale should I use for Kabira on harmonium?',
         answer:
-          'Practice in C Major first, then use Transpose +2 (D Major) to match the original movie recording.',
+          'This practice excerpt uses C as Sa. Transpose +2 shifts the playback to D; match by ear if you want to follow a particular recording.',
       },
     ],
   },

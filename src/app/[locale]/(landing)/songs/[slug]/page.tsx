@@ -1,11 +1,15 @@
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { setRequestLocale } from 'next-intl/server';
 
-import { envConfigs } from '@/config';
 import { routing } from '@/core/i18n/config';
 import { Link } from '@/core/i18n/navigation';
+import { envConfigs } from '@/config';
 import { SongHarmoniumPlayer } from '@/shared/blocks/harmonium/song-player';
+import {
+  getStudyNote,
+  SONG_STUDIES,
+} from '@/shared/blocks/harmonium/song-study';
 import {
   getHarmoniumSongBySlug,
   HARMONIUM_SONGS,
@@ -42,7 +46,9 @@ export async function generateMetadata({
 
   return getMetadata({
     title: `${song.title} Harmonium Notes (Sargam) | Play Harmonium`,
-    description: song.description,
+    description: SONG_STUDIES[song.slug]
+      ? `${song.title} harmonium notes and Sargam practice excerpts with western pitches, slow demo playback, and a free downloadable PDF. Reference Sa = C4.`
+      : song.description,
     keywords: song.keywords,
     canonicalUrl: `/songs/${song.slug}`,
   })({ params: Promise.resolve({ locale }) });
@@ -62,10 +68,13 @@ export default async function SongDetailPage({
   }
 
   const pageUrl = absoluteUrl(envConfigs.app_url, `/songs/${song.slug}`);
-  const relatedSongs = HARMONIUM_SONGS.filter((s) => s.slug !== song.slug).slice(
-    0,
-    4
-  );
+  const study = SONG_STUDIES[song.slug];
+  const relatedSongs = study
+    ? study.related.flatMap((slug) => {
+        const related = getHarmoniumSongBySlug(slug);
+        return related ? [related] : [];
+      })
+    : HARMONIUM_SONGS.filter((s) => s.slug !== song.slug).slice(0, 4);
 
   return (
     <>
@@ -129,6 +138,103 @@ export default async function SongDetailPage({
             </div>
           </div>
         </section>
+
+        {study && (
+          <section
+            aria-labelledby="song-sheet-heading"
+            className="border-b border-[#2a1f1a]/10 px-4 py-10"
+          >
+            <div className="mx-auto max-w-6xl space-y-5">
+              <h2
+                id="song-sheet-heading"
+                className="font-serif text-2xl font-bold"
+              >
+                {song.title} Sargam Practice Sheet &amp; Free PDF
+              </h2>
+              <p className="max-w-3xl text-sm leading-7 text-[#5d4a40]">
+                These are short practice excerpts matching the demo below, not a
+                complete song score. Middle Sa is C4 at transpose 0; upper and
+                lower notes are marked explicitly. Timings are milliseconds at
+                1x playback.
+              </p>
+              <a
+                href={`/sheets/songs/${song.slug}-harmonium-notes.pdf`}
+                download
+                className="inline-flex min-h-11 items-center rounded-full bg-[#8b2e2e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6f2424]"
+              >
+                Download {song.title} practice PDF
+              </a>
+              <p className="max-w-3xl text-sm leading-7 text-[#5d4a40]">
+                {study.focus}
+              </p>
+              {song.lines.map((line) => (
+                <div
+                  key={line.label}
+                  className="overflow-x-auto rounded-xl border border-[#2a1f1a]/10 bg-[#fffdf8] p-4"
+                >
+                  <table className="w-full min-w-[32rem] text-left text-sm">
+                    <caption className="mb-3 text-left font-semibold">
+                      {line.label} ? practice excerpt
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="p-2">
+                          Sargam
+                        </th>
+                        <th scope="col" className="p-2">
+                          Western pitch
+                        </th>
+                        <th scope="col" className="p-2">
+                          Laptop key
+                        </th>
+                        <th scope="col" className="p-2">
+                          Duration (ms)
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {line.steps.map((step, index) => {
+                        const note = getStudyNote(step.noteId);
+                        return (
+                          <tr
+                            key={`${step.noteId}-${index}`}
+                            className="border-t border-[#2a1f1a]/10"
+                          >
+                            <td className="p-2">{note.sargam}</td>
+                            <td className="p-2">{note.western}</td>
+                            <td className="p-2 font-mono">{note.keycap}</td>
+                            <td className="p-2">{step.durationMs}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+              <p className="text-sm leading-7">
+                New to the symbols? Read the{' '}
+                <Link
+                  className="text-[#8b2e2e] underline"
+                  href="/harmonium-notes"
+                >
+                  harmonium notes chart
+                </Link>{' '}
+                and{' '}
+                <Link
+                  className="text-[#8b2e2e] underline"
+                  href="/blog/sargam-notes-on-web-harmonium-complete-guide"
+                >
+                  Sargam notation reference
+                </Link>
+                . Return to{' '}
+                <Link className="text-[#8b2e2e] underline" href="/songs">
+                  all song notes
+                </Link>{' '}
+                to choose another practice excerpt.
+              </p>
+            </div>
+          </section>
+        )}
 
         <section className="px-4 py-10">
           <div className="mx-auto max-w-6xl">

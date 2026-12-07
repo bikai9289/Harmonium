@@ -2,9 +2,10 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { routing } from '@/core/i18n/config';
 import { envConfigs } from '@/config';
+import { HarmoniumNotesPage as PlayableNotes } from '@/shared/blocks/harmonium/notes-page';
+import { SargamPdfSheet } from '@/shared/blocks/harmonium/sargam-pdf-sheet';
 import { harmoniumSeoLandingContent } from '@/shared/blocks/harmonium/seo-landing-content';
 import { HarmoniumSeoLandingPage } from '@/shared/blocks/harmonium/seo-landing-page';
-import { SargamPdfSheet } from '@/shared/blocks/harmonium/sargam-pdf-sheet';
 import {
   absoluteUrl,
   createBreadcrumbJsonLd,
@@ -22,11 +23,11 @@ export function generateStaticParams() {
 }
 
 export const generateMetadata = getMetadata({
-  title: 'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF | Play Harmonium',
+  title:
+    'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF | Play Harmonium',
   description:
     'Learn harmonium notes with our complete Sa Re Ga Ma Sargam chart, western key equivalents, laptop shortcuts, Alankar drills, and free printable Sargam PDF.',
-  keywords:
-    `${content.keywords}, harmonium sargam notes pdf, sa re ga ma pa in harmonium, saregamapa harmonium notes`,
+  keywords: `${content.keywords}, harmonium sargam notes pdf, sa re ga ma pa in harmonium, saregamapa harmonium notes`,
   canonicalUrl: content.canonicalUrl,
 });
 
@@ -70,6 +71,7 @@ export default async function HarmoniumNotesPage({
       />
       <HarmoniumSeoLandingPage {...content} />
       <SargamPdfSheet />
+      <PlayableNotes />
     </>
   );
 }

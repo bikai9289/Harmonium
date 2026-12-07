@@ -138,13 +138,17 @@ export function HarmoniumNotesPage() {
   }, [clearPlaybackQueue]);
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#faf7f2_0%,#f8f4ec_40%,#fbfaf7_100%)] font-sans text-[#2a1f1a]">
+    <section
+      id="playable-notes"
+      aria-label="Interactive harmonium note map"
+      className="min-h-screen bg-[linear-gradient(180deg,#faf7f2_0%,#f8f4ec_40%,#fbfaf7_100%)] font-sans text-[#2a1f1a]"
+    >
       <section className="border-b border-[#2a1f1a]/10 bg-white/70 pt-20 pb-10 backdrop-blur sm:pt-24">
         <div className="container max-w-[1400px] space-y-6">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="font-serif text-4xl font-bold sm:text-5xl">
-              Web Harmonium Notes
-            </h1>
+            <h2 className="font-serif text-4xl font-bold sm:text-5xl">
+              Play and Hear Each Harmonium Note
+            </h2>
             <p className="mx-auto mt-4 max-w-3xl text-base leading-8 text-[#6b5d52]">
               Use this compact note map as a quick play aid for Sargam labels,
               western notes, keyboard mapping, and short alankar practice.
@@ -166,7 +170,9 @@ export function HarmoniumNotesPage() {
               variant="outline"
               className="min-h-11 border-[#b77c4a]/30 bg-white text-[#7f4e2a]"
             >
-              <Link href="/harmonium-notes">Read the deeper notes guide</Link>
+              <Link href="/harmonium-notes#sargam-pdf">
+                Download the Sargam sheet
+              </Link>
             </Button>
             <Button
               asChild
@@ -333,7 +339,7 @@ export function HarmoniumNotesPage() {
           </section>
         </div>
       </section>
-    </main>
+    </section>
   );
 }
 
