@@ -36,8 +36,8 @@ const copy = {
     heroNote:
       'Use your laptop keyboard, touch screen, or MIDI keyboard to play a clear harmonium layout with Sa Re Ga Ma and western note labels.',
     primaryCta: 'Start Playing',
-    secondaryCta: 'Learn Notes',
-    secondaryHref: '/tutorial',
+    secondaryCta: 'Harmonium Notes & PDF',
+    secondaryHref: '/harmonium-notes',
     trust: [
       'No download',
       'No sign-up',

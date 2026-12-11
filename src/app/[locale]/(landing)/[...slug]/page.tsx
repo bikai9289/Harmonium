@@ -5,6 +5,7 @@ import { pagesSource } from '@/core/docs/source';
 import { routing } from '@/core/i18n/config';
 import { getThemePage } from '@/core/theme';
 import { envConfigs } from '@/config';
+import { buildSelfAlternates } from '@/shared/lib/seo';
 import { getLocalPage } from '@/shared/models/post';
 
 export const revalidate = 3600;
@@ -83,9 +84,7 @@ export async function generateMetadata({
     return {
       title,
       description,
-      alternates: {
-        canonical: canonicalUrl,
-      },
+      alternates: buildSelfAlternates(canonicalUrl),
     };
   }
 
@@ -107,9 +106,7 @@ export async function generateMetadata({
     return {
       title,
       description,
-      alternates: {
-        canonical: canonicalUrl,
-      },
+      alternates: buildSelfAlternates(canonicalUrl),
     };
   }
 
@@ -122,9 +119,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates: buildSelfAlternates(canonicalUrl),
   };
 }
 

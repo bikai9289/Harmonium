@@ -23,10 +23,9 @@ export function generateStaticParams() {
 }
 
 export const generateMetadata = getMetadata({
-  title:
-    'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF | Play Harmonium',
+  title: 'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF',
   description:
-    'Learn harmonium notes with our complete Sa Re Ga Ma Sargam chart, western key equivalents, laptop shortcuts, Alankar drills, and free printable Sargam PDF.',
+    'Learn harmonium notes and Sargam notes with our complete Sa Re Ga Ma notes chart, western key equivalents, laptop shortcuts, Alankar drills, and free printable PDF.',
   keywords: `${content.keywords}, harmonium sargam notes pdf, sa re ga ma pa in harmonium, saregamapa harmonium notes`,
   canonicalUrl: content.canonicalUrl,
 });

@@ -11,6 +11,7 @@ import {
   JsonLd,
 } from '@/shared/components/seo/json-ld';
 import { getPost } from '@/shared/models/post';
+import { buildSelfAlternates } from '@/shared/lib/seo';
 import { DynamicPage } from '@/shared/types/blocks/landing';
 
 export const revalidate = 3600;
@@ -45,9 +46,7 @@ export async function generateMetadata({
   return {
     title: `${post.title} | ${t('title')}`,
     description: post.description,
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates: buildSelfAlternates(canonicalUrl),
   };
 }
 

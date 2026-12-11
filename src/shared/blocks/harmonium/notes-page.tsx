@@ -150,8 +150,9 @@ export function HarmoniumNotesPage() {
               Play and Hear Each Harmonium Note
             </h2>
             <p className="mx-auto mt-4 max-w-3xl text-base leading-8 text-[#6b5d52]">
-              Use this compact note map as a quick play aid for Sargam labels,
-              western notes, keyboard mapping, and short alankar practice.
+              Use this interactive harmonium notes map as a quick play aid for
+              Sargam notes, Sa Re Ga Ma notes, western key names, keyboard
+              mapping, and short alankar practice.
             </p>
           </div>
 

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { getThemePage } from '@/core/theme';
 import { envConfigs } from '@/config';
+import { buildSelfAlternates } from '@/shared/lib/seo';
 import {
   PostType as DBPostType,
   getPosts,
@@ -39,15 +40,15 @@ export async function generateMetadata({
     notFound();
   }
 
+  const canonicalUrl =
+    locale !== envConfigs.locale
+      ? `${envConfigs.app_url}/${locale}/blog/category/${slug}`
+      : `${envConfigs.app_url}/blog/category/${slug}`;
+
   return {
     title: `${category.title} | ${t('title')}`,
     description: t('description'),
-    alternates: {
-      canonical:
-        locale !== envConfigs.locale
-          ? `${envConfigs.app_url}/${locale}/blog/category/${slug}`
-          : `${envConfigs.app_url}/blog/category/${slug}`,
-    },
+    alternates: buildSelfAlternates(canonicalUrl),
   };
 }
 

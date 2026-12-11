@@ -3,6 +3,16 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { envConfigs } from '@/config';
 import { defaultLocale } from '@/config/locale';
 
+export function buildSelfAlternates(canonicalUrl: string) {
+  return {
+    canonical: canonicalUrl,
+    languages: {
+      en: canonicalUrl,
+      'x-default': canonicalUrl,
+    },
+  };
+}
+
 // get metadata for page component
 export function getMetadata(
   options: {
@@ -86,9 +96,7 @@ export function getMetadata(
         passedMetadata.keywords ||
         translatedMetadata.keywords ||
         defaultMetadata.keywords,
-      alternates: {
-        canonical: canonicalUrl,
-      },
+      alternates: buildSelfAlternates(canonicalUrl),
 
       openGraph: {
         type: 'website',

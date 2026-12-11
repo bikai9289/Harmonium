@@ -146,23 +146,23 @@ export const harmoniumSeoLandingContent = {
   notes: {
     canonicalUrl: '/harmonium-notes',
     description:
-      'Learn harmonium notes with Sa Re Ga Ma, western note names, white and black key mapping, MIDI references, alankar drills, and beginner practice patterns.',
-    eyebrow: 'Harmonium notes',
+      'Use this complete harmonium notes and Sargam notes chart to learn Sa Re Ga Ma notes, western key equivalents, white and black key mapping, laptop shortcuts, alankar drills, and a free printable PDF—built for beginners, vocalists, and bhajan learners.',
+    eyebrow: 'Harmonium notes & Sargam chart',
     keywords:
-      'harmonium notes, Sargam notes, Sa Re Ga Ma, harmonium keyboard notes, web harmonium notes, alankar',
+      'harmonium notes, Sargam notes, Sa Re Ga Ma notes, harmonium keyboard notes, web harmonium notes, alankar',
     primaryHref: '/harmonium-notes#playable-notes',
     primaryLabel: 'Hear the notes',
     quickPath: [
-      'Review Sa Re Ga Ma, western note names, and Komal or Tivra variants.',
-      'Play each note, then rehearse ascending, descending, and alankar patterns.',
-      'Open the keyboard workbench when you are ready to use the notes in a guided alankar exercise.',
+      'Review all 12 harmonium notes—the seven Shuddha Sa Re Ga Ma notes plus Komal and Tivra Sargam notes.',
+      'Click any key on the playable chart to hear each harmonium note, then practice ascending, descending, and alankar drills.',
+      'Download the free Sargam notes PDF or open the full keyboard workbench to practice daily riyaz and songs.',
     ],
     title: 'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF',
     sections: [
       {
-        title: 'The core Sa Re Ga Ma notes',
+        title: 'The core Sa Re Ga Ma notes on harmonium',
         description:
-          'Start with Sa, Re, Ga, Ma, Pa, Dha, Ni, and upper Sa before adding altered notes.',
+          'Every beginner starts harmonium notes with the seven natural (Shuddha) Sa Re Ga Ma notes—Sa, Re, Ga, Ma, Pa, Dha, and Ni—plus upper Sa before adding altered Sargam notes.',
         points: [
           'Sa / C (when Sa = C)',
           'Re / D',
@@ -174,41 +174,41 @@ export const harmoniumSeoLandingContent = {
         ],
       },
       {
-        title: 'White and black key mapping',
+        title: 'White and black key mapping for harmonium notes',
         description:
-          'Use the note map to connect harmonium notes, western notes, MIDI numbers, and browser keycaps.',
+          'This interactive harmonium notes map links Sargam notes (Shuddha, Komal, and Tivra) with western C–B pitch names, MIDI numbers, and laptop QWERTY keycaps in one reference.',
       },
       {
-        title: 'Practice in small patterns',
+        title: 'Practice Sargam notes in small patterns',
         description:
-          'Short ascending, descending, and alankar patterns help beginners memorize the keyboard without needing a full song first.',
+          'Practicing Sa Re Ga Ma notes in short ascending, descending, and alankar patterns helps beginners memorize harmonium notes by ear without needing a full song first.',
       },
       {
-        title: 'Move from reference to playing',
+        title: 'Move from harmonium notes reference to live playing',
         description:
-          'Use this guide as the explanation layer, then use the interactive map below or open the full keyboard for live practice.',
+          'Keep this Sargam notes chart and free printable PDF as your daily study sheet, then click the playable harmonium notes map below or open the full keyboard for live riyaz.',
       },
     ],
     faqs: [
       {
         question: 'What are the basic harmonium notes?',
         answer:
-          'The core notes are Sa, Re, Ga, Ma, Pa, Dha, and Ni. They correspond to western pitch names when a tonic is selected.',
+          'The basic harmonium notes are the seven Shuddha Sa Re Ga Ma notes: Sa, Re, Ga, Ma, Pa, Dha, and Ni. Together with the five altered Sargam notes (four Komal and one Tivra Ma), they form all 12 harmonium notes in an octave.',
       },
       {
-        question: 'What are Komal and Tivra notes?',
+        question: 'What are Komal and Tivra Sargam notes?',
         answer:
-          'Komal notes are lowered forms and Tivra Ma is a raised Ma. With Sa set to C, the altered notes appear on black keys; their positions change with the tonic.',
+          'Komal notes (Re, Ga, Dha, Ni) are lowered Sargam notes and Tivra Ma is a raised Ma. When your tonic Sa is set to C, these five altered harmonium notes fall on the black keys, and their positions shift whenever you change scale.',
       },
       {
-        question: 'Can I hear each note?',
+        question: 'Can I hear each harmonium note on this page?',
         answer:
-          'Yes. Scroll to the interactive note map on this page to click individual notes and hear their pitch.',
+          'Yes. Scroll to the playable harmonium notes chart below to click individual Sa Re Ga Ma notes, compare western pitches, and hear each Sargam note directly in your browser.',
       },
       {
-        question: 'Can I practice alankar with these notes?',
+        question: 'Can I practice alankar with these Sa Re Ga Ma notes?',
         answer:
-          'Yes. Start with short ascending and descending Sargam movements, then repeat compact alankar patterns on the playable keyboard.',
+          'Yes. Start with short ascending and descending Sa Re Ga Ma notes, then rehearse the built-in Sargam notes alankar drills and download the free harmonium notes PDF for daily practice.',
       },
     ],
   },
