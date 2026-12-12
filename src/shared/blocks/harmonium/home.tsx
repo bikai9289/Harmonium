@@ -661,7 +661,16 @@ export function HarmoniumHome({
             </div>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {HARMONIUM_SONGS.slice(0, 6).map((song) => (
+            {[
+              ...HARMONIUM_SONGS.filter((song) =>
+                ['hanuman-chalisa', 'tum-hi-ho'].includes(song.slug)
+              ),
+              ...HARMONIUM_SONGS.filter(
+                (song) => !['hanuman-chalisa', 'tum-hi-ho'].includes(song.slug)
+              ),
+            ]
+              .slice(0, 6)
+              .map((song) => (
               <Link
                 key={song.slug}
                 className="group flex flex-col justify-between rounded-xl border border-[#2a1f1a]/10 bg-[#fffdf8] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#c8633a]/40 hover:shadow-md"
@@ -851,6 +860,69 @@ export function HarmoniumHome({
                 </Link>
               );
             })}
+          </div>
+
+          <div className="mt-10 rounded-2xl border border-[#2a1f1a]/10 bg-[#fffdf8] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-serif text-lg font-bold text-[#2a1f1a]">
+                Step-by-Step Harmonium Practice Guides
+              </h3>
+              <Link
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8b2e2e] hover:underline"
+                href="/blog"
+              >
+                All guides <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {[
+                { href: '/tutorial', label: 'Interactive Harmonium Tutorial' },
+                {
+                  href: '/blog/sargam-notes-on-web-harmonium-complete-guide',
+                  label: 'Sargam Notation Reference',
+                },
+                {
+                  href: '/blog/find-your-tonic-sa-on-web-harmonium',
+                  label: 'Find Your Tonic (Sa)',
+                },
+                {
+                  href: '/blog/how-to-use-transpose-on-web-harmonium',
+                  label: 'How to Use Transpose',
+                },
+                {
+                  href: '/blog/daily-web-harmonium-practice-routine',
+                  label: 'Daily Riyaz Practice Routine',
+                },
+                {
+                  href: '/blog/play-bhajan-kirtan-on-web-harmonium',
+                  label: 'Play Bhajan & Kirtan',
+                },
+                {
+                  href: '/blog/vocal-warm-up-exercises-with-web-harmonium',
+                  label: 'Vocal Warm-Up Exercises',
+                },
+                {
+                  href: '/blog/beginner-raga-practice-with-web-harmonium',
+                  label: 'Beginner Raga Practice',
+                },
+                {
+                  href: '/blog/using-midi-keyboard-with-web-harmonium',
+                  label: 'MIDI Keyboard Setup',
+                },
+                {
+                  href: '/blog/web-harmonium-vs-real-harmonium',
+                  label: 'Web vs Real Harmonium',
+                },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  className="inline-flex items-center rounded-full border border-[#8b2e2e]/20 bg-[#faf7f2] px-3.5 py-1.5 text-xs font-semibold text-[#5b3424] transition hover:border-[#8b2e2e]/50 hover:bg-[#fff4e8] hover:text-[#8b2e2e]"
+                  href={item.href}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

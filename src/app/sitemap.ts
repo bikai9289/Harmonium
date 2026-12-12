@@ -11,26 +11,38 @@ import {
   TaxonomyType,
 } from '@/shared/models/taxonomy';
 
+const PRIORITY_STUDY_SONG_SLUGS = new Set([
+  'hanuman-chalisa',
+  'tum-hi-ho',
+  'kesariya',
+  'channa-mereya',
+  'kabira',
+]);
+
 const staticRoutes: Array<{
   path: string;
+  lastModified: string;
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
   priority: number;
 }> = [
-  { path: '/', changeFrequency: 'daily', priority: 1 },
-  { path: '/songs', changeFrequency: 'weekly', priority: 0.92 },
-  { path: '/shruti-box', changeFrequency: 'weekly', priority: 0.9 },
-  { path: '/online-flute', changeFrequency: 'weekly', priority: 0.9 },
-  { path: '/online-harmonium', changeFrequency: 'daily', priority: 0.9 },
-  { path: '/virtual-harmonium', changeFrequency: 'daily', priority: 0.88 },
-  { path: '/keyboard', changeFrequency: 'daily', priority: 0.9 },
-  { path: '/harmonium-notes', changeFrequency: 'weekly', priority: 0.87 },
-  { path: '/laptop-harmonium', changeFrequency: 'weekly', priority: 0.86 },
-  { path: '/tutorial', changeFrequency: 'weekly', priority: 0.85 },
-  { path: '/blog', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/', lastModified: '2026-12-12', changeFrequency: 'weekly', priority: 1 },
+  { path: '/harmonium-notes', lastModified: '2026-12-11', changeFrequency: 'weekly', priority: 0.92 },
+  { path: '/songs', lastModified: '2026-12-04', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/shruti-box', lastModified: '2026-12-02', changeFrequency: 'monthly', priority: 0.88 },
+  { path: '/online-flute', lastModified: '2026-12-02', changeFrequency: 'monthly', priority: 0.88 },
+  { path: '/online-harmonium', lastModified: '2026-11-24', changeFrequency: 'monthly', priority: 0.88 },
+  { path: '/virtual-harmonium', lastModified: '2026-11-24', changeFrequency: 'monthly', priority: 0.86 },
+  { path: '/keyboard', lastModified: '2026-11-24', changeFrequency: 'monthly', priority: 0.9 },
+  { path: '/laptop-harmonium', lastModified: '2026-11-24', changeFrequency: 'monthly', priority: 0.85 },
+  { path: '/tutorial', lastModified: '2026-11-24', changeFrequency: 'monthly', priority: 0.85 },
+  { path: '/blog', lastModified: '2026-12-11', changeFrequency: 'weekly', priority: 0.8 },
   ...HARMONIUM_SONGS.map((song) => ({
     path: `/songs/${song.slug}`,
-    changeFrequency: 'weekly' as const,
-    priority: 0.84,
+    lastModified: PRIORITY_STUDY_SONG_SLUGS.has(song.slug)
+      ? '2026-12-04'
+      : '2026-11-24',
+    changeFrequency: 'monthly' as const,
+    priority: PRIORITY_STUDY_SONG_SLUGS.has(song.slug) ? 0.86 : 0.8,
   })),
 ];
 
@@ -57,7 +69,7 @@ function normalizePublicPath(path: string) {
   return path;
 }
 
-function parseLastModified(value: unknown, fallback: Date) {
+function parseLastModified(value: unknown): Date | undefined {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
     return value;
   }
@@ -69,7 +81,7 @@ function parseLastModified(value: unknown, fallback: Date) {
     }
   }
 
-  return fallback;
+  return undefined;
 }
 
 function hasDatabaseUrl() {
@@ -77,13 +89,12 @@ function hasDatabaseUrl() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const sitemapEntries = new Map<string, MetadataRoute.Sitemap[number]>();
 
   for (const route of staticRoutes) {
     sitemapEntries.set(route.path, {
       url: buildAbsoluteUrl(route.path),
-      lastModified: now,
+      lastModified: route.lastModified,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
     });
@@ -91,9 +102,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const page of pagesSource.getPages(defaultLocale)) {
     const pagePath = normalizePublicPath(page.url);
+    const lastModified = parseLastModified(
+      (page.data as any).updated_at || (page.data as any).created_at
+    );
     sitemapEntries.set(pagePath, {
       url: buildAbsoluteUrl(pagePath),
-      lastModified: parseLastModified((page.data as any).created_at, now),
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: 'monthly',
       priority: 0.3,
     });
@@ -101,9 +115,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const post of postsSource.getPages(defaultLocale)) {
     const postPath = normalizePublicPath(post.url);
+    const lastModified = parseLastModified(
+      (post.data as any).updated_at || (post.data as any).created_at
+    );
     sitemapEntries.set(postPath, {
       url: buildAbsoluteUrl(postPath),
-      lastModified: parseLastModified((post.data as any).created_at, now),
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency: 'monthly',
       priority: 0.7,
     });
@@ -125,18 +142,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ]);
 
       for (const post of remotePosts) {
+        const lastModified = post.updatedAt || post.createdAt || undefined;
         sitemapEntries.set(`/blog/${post.slug}`, {
           url: buildAbsoluteUrl(`/blog/${post.slug}`),
-          lastModified: post.updatedAt || post.createdAt || now,
+          ...(lastModified ? { lastModified } : {}),
           changeFrequency: 'monthly',
           priority: 0.7,
         });
       }
 
       for (const category of categories) {
+        const lastModified =
+          category.updatedAt || category.createdAt || undefined;
         sitemapEntries.set(`/blog/category/${category.slug}`, {
           url: buildAbsoluteUrl(`/blog/category/${category.slug}`),
-          lastModified: category.updatedAt || category.createdAt || now,
+          ...(lastModified ? { lastModified } : {}),
           changeFrequency: 'weekly',
           priority: 0.5,
         });
