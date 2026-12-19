@@ -17,6 +17,8 @@ const REFERENCE_SAMPLE_URL = '/harmonium-kannan-orig.wav';
 const REFERENCE_REVERB_URL = '/reverb.wav';
 const REFERENCE_ROOT_MIDI = 62;
 const REFERENCE_LOOP_START = 0.5;
+const PREWARM_SAMPLE_IDS = ['c4', 'd4', 'e4', 'f4', 'g4', 'a4', 'b4'] as const;
+
 const SAMPLE_ROOT_BY_PITCH_CLASS: Record<number, { id: string; midi: number }> =
   {
     0: { id: 'c4', midi: 60 },
@@ -33,15 +35,34 @@ const SAMPLE_ROOT_BY_PITCH_CLASS: Record<number, { id: string; midi: number }> =
     11: { id: 'b4', midi: 71 },
   };
 
-async function fetchAudioBuffer(context: AudioContext, url: string) {
-  const response = await fetch(url, { cache: 'force-cache' }).catch(() => null);
+const rawAudioBytesCache = new Map<string, Promise<ArrayBuffer | null>>();
 
-  if (!response?.ok) {
+function fetchRawAudioBytes(url: string): Promise<ArrayBuffer | null> {
+  const existing = rawAudioBytesCache.get(url);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = fetch(url, { cache: 'force-cache' })
+    .then(async (response) => {
+      if (!response.ok) {
+        return null;
+      }
+      return response.arrayBuffer();
+    })
+    .catch(() => null);
+
+  rawAudioBytesCache.set(url, promise);
+  return promise;
+}
+
+async function fetchAudioBuffer(context: AudioContext, url: string) {
+  const bytes = await fetchRawAudioBytes(url);
+  if (!bytes) {
     return null;
   }
 
-  const buffer = await response.arrayBuffer();
-  return context.decodeAudioData(buffer.slice(0));
+  return context.decodeAudioData(bytes.slice(0));
 }
 
 function createReferenceSource({
@@ -136,13 +157,19 @@ export function useHarmoniumPlayer({
   const reverbConnectedRef = useRef(false);
   const voicesRef = useRef<Map<string, Voice>>(new Map());
   const requestedVoiceIdsRef = useRef<Set<string>>(new Set());
+  const stopAllGenerationRef = useRef(0);
   const sustainEnabledRef = useRef(false);
   const sustainedVoiceIdsRef = useRef<Set<string>>(new Set());
-  const sampleBufferPromiseRef = useRef<Promise<AudioBuffer | null> | null>(null);
+  const sampleBufferPromiseRef = useRef<Promise<AudioBuffer | null> | null>(
+    null
+  );
+  const decodedNoteBuffersRef = useRef(new Map<string, AudioBuffer>());
   const noteBufferPromisesRef = useRef(
     new Map<string, Promise<AudioBuffer | null>>()
   );
-  const reverbBufferPromiseRef = useRef<Promise<AudioBuffer | null> | null>(null);
+  const reverbBufferPromiseRef = useRef<Promise<AudioBuffer | null> | null>(
+    null
+  );
   const settingsRef = useRef({
     octave,
     transpose,
@@ -150,6 +177,34 @@ export function useHarmoniumPlayer({
     reverbEnabled,
     reedMode,
   });
+
+  // Pre-warm common middle-octave natural samples in idle time so the first tap plays immediately.
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const warmSamples = () => {
+      for (const sampleId of PREWARM_SAMPLE_IDS) {
+        void fetchRawAudioBytes(`${SAMPLE_BASE_URL}/${sampleId}.mp3`);
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(warmSamples, { timeout: 1500 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timer = window.setTimeout(warmSamples, 800);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const syncReverbRoute = useCallback((enabled: boolean) => {
     const gainNode = gainNodeRef.current;
@@ -175,6 +230,31 @@ export function useHarmoniumPlayer({
     }
   }, []);
 
+  const loadReferenceReverb = useCallback(
+    async (context: AudioContext) => {
+      if (!reverbBufferPromiseRef.current) {
+        reverbBufferPromiseRef.current = fetchAudioBuffer(
+          context,
+          REFERENCE_REVERB_URL
+        ).catch((error) => {
+          console.error('Failed to load harmonium reverb response', error);
+          return null;
+        });
+      }
+
+      const buffer = await reverbBufferPromiseRef.current;
+      const reverbNode = reverbNodeRef.current;
+      if (!buffer || !reverbNode) {
+        return null;
+      }
+
+      reverbNode.buffer = buffer;
+      syncReverbRoute(settingsRef.current.reverbEnabled);
+      return buffer;
+    },
+    [syncReverbRoute]
+  );
+
   useEffect(() => {
     settingsRef.current = {
       octave,
@@ -191,8 +271,20 @@ export function useHarmoniumPlayer({
     }
 
     gainNode.gain.setTargetAtTime(volume, context.currentTime, 0.03);
-    syncReverbRoute(reverbEnabled);
-  }, [octave, transpose, volume, reverbEnabled, reedMode, syncReverbRoute]);
+    if (reverbEnabled && !reverbNodeRef.current?.buffer) {
+      void loadReferenceReverb(context);
+    } else {
+      syncReverbRoute(reverbEnabled);
+    }
+  }, [
+    octave,
+    transpose,
+    volume,
+    reverbEnabled,
+    reedMode,
+    loadReferenceReverb,
+    syncReverbRoute,
+  ]);
 
   const ensureAudio = useCallback(async () => {
     if (!audioContextRef.current) {
@@ -241,6 +333,11 @@ export function useHarmoniumPlayer({
 
   const loadNoteSample = useCallback(
     async (context: AudioContext, sampleId: string) => {
+      const decoded = decodedNoteBuffersRef.current.get(sampleId);
+      if (decoded) {
+        return decoded;
+      }
+
       const existing = noteBufferPromisesRef.current.get(sampleId);
       if (existing) {
         return existing;
@@ -249,40 +346,22 @@ export function useHarmoniumPlayer({
       const promise = fetchAudioBuffer(
         context,
         `${SAMPLE_BASE_URL}/${sampleId}.mp3`
-      ).catch((error) => {
-        console.error(`Failed to load harmonium sample "${sampleId}"`, error);
-        return null;
-      });
+      )
+        .then((buffer) => {
+          if (buffer) {
+            decodedNoteBuffersRef.current.set(sampleId, buffer);
+          }
+          return buffer;
+        })
+        .catch((error) => {
+          console.error(`Failed to load harmonium sample "${sampleId}"`, error);
+          return null;
+        });
 
       noteBufferPromisesRef.current.set(sampleId, promise);
       return promise;
     },
     []
-  );
-
-  const loadReferenceReverb = useCallback(
-    async (context: AudioContext) => {
-      if (!reverbBufferPromiseRef.current) {
-        reverbBufferPromiseRef.current = fetchAudioBuffer(
-          context,
-          REFERENCE_REVERB_URL
-        ).catch((error) => {
-          console.error('Failed to load harmonium reverb response', error);
-          return null;
-        });
-      }
-
-      const buffer = await reverbBufferPromiseRef.current;
-      const reverbNode = reverbNodeRef.current;
-      if (!buffer || !reverbNode) {
-        return null;
-      }
-
-      reverbNode.buffer = buffer;
-      syncReverbRoute(settingsRef.current.reverbEnabled);
-      return buffer;
-    },
-    [syncReverbRoute]
   );
 
   const stopNote = useCallback((noteId: string) => {
@@ -327,6 +406,7 @@ export function useHarmoniumPlayer({
   }, []);
 
   const stopAllNotes = useCallback(() => {
+    stopAllGenerationRef.current += 1;
     requestedVoiceIdsRef.current.clear();
     for (const noteId of [...voicesRef.current.keys()]) {
       stopNote(noteId);
@@ -352,6 +432,8 @@ export function useHarmoniumPlayer({
 
   const startVoice = useCallback(
     async ({ voiceId, desiredMidi }: { voiceId: string; desiredMidi: number }) => {
+      const requestedAt = Date.now();
+      const generation = stopAllGenerationRef.current;
       requestedVoiceIdsRef.current.add(voiceId);
       sustainedVoiceIdsRef.current.delete(voiceId);
 
@@ -365,16 +447,16 @@ export function useHarmoniumPlayer({
         return false;
       }
 
-      void loadReferenceReverb(context);
-
-      const voiceGain = context.createGain();
-      voiceGain.gain.value = 1;
-      voiceGain.connect(gainNode);
+      // Only download the 1.02 MB impulse response when reverb is actually enabled.
+      if (settingsRef.current.reverbEnabled && !reverbNodeRef.current?.buffer) {
+        void loadReferenceReverb(context);
+      }
 
       const sampleInfo =
         SAMPLE_ROOT_BY_PITCH_CLASS[((desiredMidi % 12) + 12) % 12];
       const noteSampleBuffer = sampleInfo
-        ? await loadNoteSample(context, sampleInfo.id)
+        ? (decodedNoteBuffersRef.current.get(sampleInfo.id) ??
+          (await loadNoteSample(context, sampleInfo.id)))
         : null;
       const referenceSampleBuffer = noteSampleBuffer
         ? null
@@ -382,11 +464,20 @@ export function useHarmoniumPlayer({
 
       if (
         voicesRef.current.has(voiceId) ||
-        !requestedVoiceIdsRef.current.has(voiceId)
+        stopAllGenerationRef.current !== generation
       ) {
-        voiceGain.disconnect();
         return false;
       }
+
+      const stillHeld = requestedVoiceIdsRef.current.has(voiceId);
+      const isRecentQuickTap = !stillHeld && Date.now() - requestedAt < 900;
+      if (!stillHeld && !isRecentQuickTap) {
+        return false;
+      }
+
+      const voiceGain = context.createGain();
+      voiceGain.gain.value = 1;
+      voiceGain.connect(gainNode);
 
       const sources: AudioScheduledSourceNode[] = [];
 
@@ -475,9 +566,23 @@ export function useHarmoniumPlayer({
         sources,
       });
 
+      // If the user already released a quick tap during cold sample decode,
+      // sound a brief 220ms note instead of staying completely silent.
+      if (isRecentQuickTap) {
+        window.setTimeout(() => {
+          stopNote(voiceId);
+        }, 220);
+      }
+
       return true;
     },
-    [ensureAudio, loadNoteSample, loadReferenceReverb, loadReferenceSample]
+    [
+      ensureAudio,
+      loadNoteSample,
+      loadReferenceReverb,
+      loadReferenceSample,
+      stopNote,
+    ]
   );
 
   const startNote = useCallback(

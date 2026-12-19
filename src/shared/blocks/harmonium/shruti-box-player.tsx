@@ -3,9 +3,14 @@
 import { useState } from 'react';
 import { Play, Radio, Square, Volume2 } from 'lucide-react';
 
+import { trackTanpuraStarted } from '@/shared/lib/analytics-events';
 import { cn } from '@/shared/lib/utils';
 
-import { DroneMode, useTanpuraDrone } from './use-tanpura-drone';
+import {
+  DroneMode,
+  primeTanpuraAudio,
+  useTanpuraDrone,
+} from './use-tanpura-drone';
 
 const SCALES = [
   { label: 'C', indian: 'Safed 1', midi: 60 },
@@ -60,7 +65,18 @@ export function ShrutiBoxPlayer() {
               ? 'bg-[#c8633a] hover:bg-[#a9502d]'
               : 'bg-[#8b2e2e] hover:bg-[#6f2424]'
           )}
-          onClick={() => setIsPlaying((current) => !current)}
+          onClick={() => {
+            primeTanpuraAudio();
+            setIsPlaying((current) => {
+              const next = !current;
+              if (next) {
+                trackTanpuraStarted('shruti_box', tuning, {
+                  scale: activeScale.label,
+                });
+              }
+              return next;
+            });
+          }}
           type="button"
         >
           {isPlaying ? (

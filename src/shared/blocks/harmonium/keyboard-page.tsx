@@ -16,6 +16,12 @@ import {
 
 import { Link } from '@/core/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
+import {
+  trackFirstNotePlayed,
+  trackPracticeSessionSaved,
+  trackRiyazCompleted,
+  trackTanpuraStarted,
+} from '@/shared/lib/analytics-events';
 import { cn } from '@/shared/lib/utils';
 
 import {
@@ -141,6 +147,7 @@ export function HarmoniumKeyboardPage() {
       note: (typeof NOTE_KEYS)[number],
       source: 'pointer' | 'keyboard' = 'pointer'
     ) => {
+      trackFirstNotePlayed('workbench', { input: source, note: note.sargam });
       captureNoteStart({
         voiceId: note.id,
         source,
@@ -394,6 +401,11 @@ export function HarmoniumKeyboardPage() {
     }
 
     void startDrone({ midi: selectedSaMidi }).then((started) => {
+      if (started) {
+        trackTanpuraStarted('workbench', 'sa-pa', {
+          scale: selectedSaOption.western,
+        });
+      }
       setPracticeMessage(
         started
           ? `Start shruti: ${selectedSaOption.western} is now your Sa reference.`
@@ -409,12 +421,23 @@ export function HarmoniumKeyboardPage() {
         return current;
       }
 
+      trackRiyazCompleted(selectedExercise.id, selectedSa);
       setPracticeMessage(
         `${selectedExercise.title} complete. Repeat exercise, record a take, or choose the next path.`
       );
       return [...current, selectedExercise.id];
     });
-  }, [selectedExercise.id, selectedExercise.title]);
+  }, [selectedExercise.id, selectedExercise.title, selectedSa]);
+
+  const handleSaveCurrentSession = useCallback(() => {
+    if (selectedSession) {
+      trackPracticeSessionSaved(
+        selectedSession.noteEvents.length,
+        selectedSession.notationText.trim().length > 0
+      );
+    }
+    saveCurrentSession();
+  }, [saveCurrentSession, selectedSession]);
 
   const handleRepeatExercise = useCallback(() => {
     setCompletedExerciseIds((current) =>
@@ -459,25 +482,25 @@ export function HarmoniumKeyboardPage() {
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#faf7f2_0%,#f8f4ec_40%,#fbfaf7_100%)] font-sans text-[#2a1f1a]">
-      <section className="border-b border-[#2a1f1a]/10 bg-white/70 pt-20 pb-6 backdrop-blur sm:pt-24">
-        <div className="container max-w-[1500px] space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
+      <section className="border-b border-[#2a1f1a]/10 bg-white/70 pt-18 pb-5 backdrop-blur sm:pt-24 sm:pb-6">
+        <div className="container max-w-[1500px] space-y-4 sm:space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
             <div className="max-w-3xl">
-              <h1 className="font-serif text-4xl font-bold sm:text-5xl">
+              <h1 className="font-serif text-3xl font-bold sm:text-5xl">
                 Web Harmonium Practice Workbench
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#6b5d52] sm:text-base">
+              <p className="mt-2 max-w-2xl text-xs leading-6 text-[#6b5d52] sm:mt-3 sm:text-base sm:leading-7">
                 Use your laptop keyboard, touch screen, or MIDI controller to
                 practice web harmonium online with Sargam labels, recording
                 takes, notation, presets, and saved sessions.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               <Button
                 asChild
                 variant="outline"
-                className="border-[#b77c4a]/30 bg-white/85 text-[#7f4e2a]"
+                className="min-h-10 border-[#b77c4a]/30 !bg-white/85 text-[#7f4e2a]"
               >
                 <Link href="/">
                   <ArrowLeft className="size-4" />
@@ -486,7 +509,7 @@ export function HarmoniumKeyboardPage() {
               </Button>
               <Button
                 asChild
-                className="bg-[#8b2e2e] text-white hover:bg-[#6f2424]"
+                className="min-h-10 bg-[#8b2e2e] text-white hover:bg-[#6f2424]"
               >
                 <Link href="/blog" title="Read Web Harmonium guides">
                   Read Guides
@@ -494,7 +517,12 @@ export function HarmoniumKeyboardPage() {
               </Button>
             </div>
           </div>
+        </div>
+      </section>
 
+      <section className="py-5 sm:py-8">
+        <div className="container grid min-w-0 max-w-[1500px] gap-6">
+          <div className="order-2 space-y-6">
           <div
             className="rounded-[1.75rem] border border-[#8b2e2e]/12 bg-[#fffdf8] p-5 shadow-sm"
             data-practice-action="guided-riyaz-loop"
@@ -657,12 +685,9 @@ export function HarmoniumKeyboardPage() {
               ))}
             </div>
           </div>
-        </div>
-      </section>
+          </div>
 
-      <section className="py-8 sm:py-12">
-        <div className="container grid min-w-0 max-w-[1500px] gap-6">
-          <aside className="order-2 grid min-w-0 gap-4 lg:grid-cols-[0.92fr_1.08fr] xl:grid-cols-[0.95fr_1.05fr]">
+          <aside className="order-3 grid min-w-0 gap-4 lg:grid-cols-[0.92fr_1.08fr] xl:grid-cols-[0.95fr_1.05fr]">
             <div className="rounded-lg border border-[#2a1f1a]/10 bg-white/85 p-5 shadow-sm">
               <h2 className="text-2xl font-semibold">
                 Always visible practice controls
@@ -1068,7 +1093,7 @@ export function HarmoniumKeyboardPage() {
             </div>
           </div>
 
-          <div className="order-3 min-w-0">
+          <div className="order-4 min-w-0">
             <PracticeStudio
               isAuthenticated={isAuthenticated}
               isRecording={isRecording}
@@ -1083,7 +1108,7 @@ export function HarmoniumKeyboardPage() {
               onRenameSession={renameCurrentSession}
               onResetCurrentTake={resetCurrentTake}
               onSavePreset={saveUserPreset}
-              onSaveSession={saveCurrentSession}
+              onSaveSession={handleSaveCurrentSession}
               onSelectSession={selectSession}
               onStartRecording={startRecording}
               onStopRecording={stopRecording}

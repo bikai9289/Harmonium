@@ -25,7 +25,7 @@ export function generateStaticParams() {
 export const generateMetadata = getMetadata({
   title: 'Harmonium Notes: Sa Re Ga Ma Sargam Chart & Free PDF',
   description:
-    'Learn harmonium notes and Sargam notes with our complete Sa Re Ga Ma notes chart, western key equivalents, laptop shortcuts, Alankar drills, and free printable PDF.',
+    'Learn harmonium notes and Sargam (Sa Re Ga Ma) with an interactive note chart, western pitches, laptop keys, Alankar drills, and free printable PDF.',
   keywords: `${content.keywords}, harmonium sargam notes pdf, sa re ga ma pa in harmonium, saregamapa harmonium notes`,
   canonicalUrl: content.canonicalUrl,
 });
@@ -68,9 +68,19 @@ export default async function HarmoniumNotesPage({
           },
         }}
       />
-      <HarmoniumSeoLandingPage {...content} />
-      <SargamPdfSheet />
-      <PlayableNotes />
+      <HarmoniumSeoLandingPage
+        {...content}
+        secondaryHref="/sheets/harmonium-sargam-notes-cheat-sheet.pdf"
+        secondaryLabel="Download Free Sargam PDF"
+        secondaryDownload
+        secondarySheetType="sargam_cheat_sheet"
+        childrenBeforeSections={
+          <>
+            <PlayableNotes />
+            <SargamPdfSheet />
+          </>
+        }
+      />
     </>
   );
 }

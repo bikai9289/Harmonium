@@ -5,6 +5,10 @@ import { ArrowRight, NotebookPen, Play } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
+import {
+  trackFirstNotePlayed,
+  trackSongDemoPlayed,
+} from '@/shared/lib/analytics-events';
 
 import { NOTE_KEYS, NoteKey } from './constants';
 import { HarmoniumNoteGrid } from './harmonium-note-grid';
@@ -91,6 +95,7 @@ export function HarmoniumNotesPage() {
   const previewNote = useCallback(
     async (note: NoteKey) => {
       clearPlaybackQueue();
+      trackFirstNotePlayed('notes_map', { note: note.sargam });
       await startNote(note);
       queueTimer(() => stopNote(note.id), 430);
     },
@@ -100,6 +105,7 @@ export function HarmoniumNotesPage() {
   const playPattern = useCallback(
     async (patternId: string, steps: readonly string[]) => {
       clearPlaybackQueue();
+      trackSongDemoPlayed(patternId, 'pattern');
       setPlayingPatternId(patternId);
       const token = playbackTokenRef.current;
       const notes = getNotesByIds(steps);
@@ -141,15 +147,15 @@ export function HarmoniumNotesPage() {
     <section
       id="playable-notes"
       aria-label="Interactive harmonium note map"
-      className="min-h-screen bg-[linear-gradient(180deg,#faf7f2_0%,#f8f4ec_40%,#fbfaf7_100%)] font-sans text-[#2a1f1a]"
+      className="bg-[linear-gradient(180deg,#faf7f2_0%,#f8f4ec_40%,#fbfaf7_100%)] font-sans text-[#2a1f1a]"
     >
-      <section className="border-b border-[#2a1f1a]/10 bg-white/70 pt-20 pb-10 backdrop-blur sm:pt-24">
-        <div className="container max-w-[1400px] space-y-6">
+      <section className="border-b border-[#2a1f1a]/10 bg-white/70 pt-8 pb-8 backdrop-blur sm:pt-12 sm:pb-10">
+        <div className="container max-w-[1400px] space-y-5 sm:space-y-6">
           <div className="mx-auto max-w-4xl text-center">
-            <h2 className="font-serif text-4xl font-bold sm:text-5xl">
+            <h2 className="font-serif text-3xl font-bold sm:text-5xl">
               Play and Hear Each Harmonium Note
             </h2>
-            <p className="mx-auto mt-4 max-w-3xl text-base leading-8 text-[#6b5d52]">
+            <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-[#6b5d52] sm:mt-4 sm:text-base sm:leading-8">
               Use this interactive harmonium notes map as a quick play aid for
               Sargam notes, Sa Re Ga Ma notes, western key names, keyboard
               mapping, and short alankar practice.

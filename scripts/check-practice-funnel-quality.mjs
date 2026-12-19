@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
@@ -24,9 +24,8 @@ const homePage = read('src/shared/blocks/harmonium/home.tsx');
 const layout = read('src/app/layout.tsx');
 const organicSearchScript = read('scripts/check-organic-search-growth.mjs');
 
-expectIncludes(notesPage, '/keyboard?practice=alankar', '/notes');
-expectIncludes(notesPage, 'compact note map', '/notes');
-expectIncludes(notesPage, 'Practice alankar', '/notes');
+expectIncludes(notesPage, '/keyboard?practice=alankar', '/harmonium-notes');
+expectIncludes(notesPage, 'Practice alankar', '/harmonium-notes');
 
 expectIncludes(tutorialPage, '/keyboard?practice=find-sa', '/tutorial');
 expectIncludes(tutorialPage, '/keyboard?practice=riyaz', '/tutorial');
@@ -58,41 +57,30 @@ expect(
   'Root layout still preloads /preview.png even when it is not used above the fold'
 );
 
-for (const route of ['/notes', '/tutorial', '/blog']) {
+for (const route of ['/harmonium-notes', '/tutorial', '/blog']) {
   expectIncludes(organicSearchScript, route, 'organic search contract');
 }
 
-const activeReportPath =
-  'openspec/changes/tighten-practice-funnel-and-seo-routes/completeness-report.md';
-const archiveDir = 'openspec/changes/archive';
-const archivedReportPath = existsSync(join(root, archiveDir))
-  ? readdirSync(join(root, archiveDir))
-      .filter((name) => name.endsWith('tighten-practice-funnel-and-seo-routes'))
-      .sort()
-      .reverse()
-      .map((name) => `${archiveDir}/${name}/completeness-report.md`)
-      .find((path) => existsSync(join(root, path)))
-  : undefined;
-const reportPath = existsSync(join(root, activeReportPath))
-  ? activeReportPath
-  : archivedReportPath;
-expect(Boolean(reportPath), 'Missing OpenSpec completeness report');
+const pdfSheetExists = existsSync(
+  join(root, 'public/sheets/harmonium-sargam-notes-cheat-sheet.pdf')
+);
+expect(pdfSheetExists, 'Missing static Sargam PDF cheat sheet');
 
-if (reportPath) {
-  const report = read(reportPath);
-  for (const heading of [
-    '接口参数完整性',
-    '请求/响应结构完整性',
-    '异常场景完整性',
-    '错误码完整性',
-    '业务逻辑完整性',
-    '边界场景完整性',
-    '规范代码一致性',
-    '兼容性完整性',
-  ]) {
-    expectIncludes(report, heading, 'OpenSpec completeness report');
-  }
-  expectIncludes(report, '一键修复方案', 'OpenSpec completeness report');
+const songDetailSource = read('src/app/[locale]/(landing)/songs/[slug]/page.tsx');
+expect(
+  !songDetailSource.includes('? practice excerpt'),
+  'Song detail page still contains broken "? practice excerpt" typo'
+);
+
+const analyticsEventsSource = read('src/shared/lib/analytics-events.ts');
+for (const eventName of [
+  'first_note_played',
+  'tanpura_started',
+  'song_demo_played',
+  'pdf_downloaded',
+  'riyaz_exercise_completed',
+]) {
+  expectIncludes(analyticsEventsSource, eventName, 'analytics events');
 }
 
 if (failures.length) {

@@ -11,6 +11,44 @@ type DroneNodes = {
   context: AudioContext;
 };
 
+let sharedDroneContext: AudioContext | null = null;
+
+function getOrCreateDroneContext(): AudioContext | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  if (sharedDroneContext && sharedDroneContext.state !== 'closed') {
+    return sharedDroneContext;
+  }
+
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+
+  if (!AudioCtx) {
+    return null;
+  }
+
+  sharedDroneContext = new AudioCtx();
+  return sharedDroneContext;
+}
+
+/**
+ * Call synchronously inside a click/tap handler before toggling drone state
+ * so iOS Safari unlocks Web Audio within the active user gesture.
+ */
+export function primeTanpuraAudio() {
+  const context = getOrCreateDroneContext();
+  if (!context) {
+    return;
+  }
+  if (context.state === 'suspended') {
+    void context.resume();
+  }
+}
+
 function midiToFrequency(midi: number) {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
@@ -35,6 +73,8 @@ export function useTanpuraDrone({
   volume?: number;
 }) {
   const nodesRef = useRef<DroneNodes | null>(null);
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
 
   const stopDrone = () => {
     const nodes = nodesRef.current;
@@ -46,7 +86,10 @@ export function useTanpuraDrone({
     const now = nodes.context.currentTime;
     try {
       nodes.masterGain.gain.cancelScheduledValues(now);
-      nodes.masterGain.gain.setValueAtTime(nodes.masterGain.gain.value, now);
+      nodes.masterGain.gain.setValueAtTime(
+        Math.max(0.0001, nodes.masterGain.gain.value),
+        now
+      );
       nodes.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
     } catch {
       // Ignore audio teardown race conditions
@@ -65,9 +108,8 @@ export function useTanpuraDrone({
         nodes.lfo.stop();
         nodes.lfo.disconnect();
         nodes.masterGain.disconnect();
-        void nodes.context.close();
       } catch {
-        // Ignore close errors
+        // Ignore teardown errors
       }
     }, 220);
   };
@@ -79,16 +121,15 @@ export function useTanpuraDrone({
       return;
     }
 
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-
-    if (!AudioCtx) {
+    const context = getOrCreateDroneContext();
+    if (!context) {
       return;
     }
 
-    const context = new AudioCtx();
+    if (context.state === 'suspended') {
+      void context.resume();
+    }
+
     const masterGain = context.createGain();
     const filter = context.createBiquadFilter();
     filter.type = 'lowpass';
@@ -106,7 +147,7 @@ export function useTanpuraDrone({
 
     masterGain.gain.setValueAtTime(0.0001, context.currentTime);
     masterGain.gain.linearRampToValueAtTime(
-      Math.max(0.02, Math.min(0.45, volume)),
+      Math.max(0.02, Math.min(0.45, volumeRef.current)),
       context.currentTime + 0.35
     );
 
@@ -137,10 +178,6 @@ export function useTanpuraDrone({
 
       oscillators.push(saw, tri);
     });
-
-    if (context.state === 'suspended') {
-      void context.resume();
-    }
 
     nodesRef.current = {
       masterGain,

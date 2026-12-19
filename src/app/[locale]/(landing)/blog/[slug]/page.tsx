@@ -25,6 +25,10 @@ export function generateStaticParams() {
   );
 }
 
+const PROTECTED_BLOG_TITLE_SLUGS = new Set([
+  'harmonium-keyboard-notes-for-beginners',
+]);
+
 export async function generateMetadata({
   params,
 }: {
@@ -43,8 +47,12 @@ export async function generateMetadata({
     notFound();
   }
 
+  const title = PROTECTED_BLOG_TITLE_SLUGS.has(slug)
+    ? `${post.title} | ${t('title')}`
+    : `${post.title} | Play Harmonium`;
+
   return {
-    title: `${post.title} | ${t('title')}`,
+    title,
     description: post.description,
     alternates: buildSelfAlternates(canonicalUrl),
   };

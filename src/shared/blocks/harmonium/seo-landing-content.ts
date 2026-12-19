@@ -90,7 +90,7 @@ export const harmoniumSeoLandingContent = {
   virtual: {
     canonicalUrl: '/virtual-harmonium',
     description:
-      'Use a virtual harmonium in your browser for quick pitch reference, Sargam learning, laptop keyboard practice, touch input, optional MIDI control, and clear real harmonium limitations.',
+      'Use a free virtual harmonium in your browser for vocal pitch reference, Sargam learning, laptop keyboard play, touch input, and optional MIDI control.',
     eyebrow: 'Virtual harmonium',
     keywords:
       'virtual harmonium, browser harmonium, web harmonium, online harmonium keyboard, virtual harmonium keyboard',

@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
 import {
   ArrowRight,
+  Download,
   Keyboard,
   Music2,
   NotebookPen,
@@ -9,12 +11,19 @@ import {
 import { Link } from '@/core/i18n/navigation';
 import { Button } from '@/shared/components/ui/button';
 
+import { TrackedPdfDownloadLink } from './tracked-download-link';
+
 type SeoLandingPageProps = {
   eyebrow: string;
   title: string;
   description: string;
   primaryHref?: string;
   primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  secondaryDownload?: boolean;
+  secondarySheetType?: 'sargam_cheat_sheet' | 'song_sheet';
+  childrenBeforeSections?: ReactNode;
   quickPath?: string[];
   sections: Array<{
     title: string;
@@ -30,6 +39,7 @@ type SeoLandingPageProps = {
 const icons = [Keyboard, NotebookPen, Sparkles, Music2];
 
 export function HarmoniumSeoLandingPage({
+  childrenBeforeSections,
   description,
   eyebrow,
   faqs,
@@ -40,44 +50,59 @@ export function HarmoniumSeoLandingPage({
     'Use laptop keyboard shortcuts, touch controls, or explicit MIDI connection when you need a controller.',
     'Switch between Sa Re Ga Ma and western note names while practicing.',
   ],
+  secondaryDownload = false,
+  secondaryHref = '/songs',
+  secondaryLabel = 'Play Song Notes',
+  secondarySheetType = 'sargam_cheat_sheet',
   sections,
   title,
 }: SeoLandingPageProps) {
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#faf7f2_0%,#fbfaf7_100%)] font-sans text-[#2a1f1a]">
-      <section className="border-b border-[#2a1f1a]/10 bg-white/72 px-4 pt-24 pb-12 sm:pt-28">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
+      <section className="border-b border-[#2a1f1a]/10 bg-white/72 px-4 pt-20 pb-8 sm:pt-28 sm:pb-12">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:gap-8">
           <div>
-            <p className="text-sm font-semibold tracking-[0.24em] text-[#8b2e2e] uppercase">
+            <p className="text-xs font-semibold tracking-[0.24em] text-[#8b2e2e] uppercase sm:text-sm">
               {eyebrow}
             </p>
-            <h1 className="mt-5 font-serif text-4xl leading-tight font-bold text-[#2a1f1a] sm:text-6xl">
+            <h1 className="mt-3 font-serif text-3xl leading-tight font-bold text-[#2a1f1a] sm:mt-5 sm:text-6xl">
               {title}
             </h1>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-[#5d4a40] sm:text-lg">
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5d4a40] sm:mt-5 sm:text-lg sm:leading-8">
               {description}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">
               <Button
                 asChild
-                className="bg-[#8b2e2e] text-white hover:bg-[#6f2424]"
+                className="min-h-11 bg-[#8b2e2e] text-white hover:bg-[#6f2424]"
               >
                 <Link href={primaryHref}>
                   {primaryLabel}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-[#b77c4a]/30 bg-white text-[#7f4e2a]"
-              >
-                <Link href="/songs">Play Song Notes</Link>
-              </Button>
+              {secondaryDownload ? (
+                <TrackedPdfDownloadLink
+                  href={secondaryHref}
+                  sheetType={secondarySheetType}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#8b2e2e]/30 bg-[#fffdf8] px-4 py-2 text-sm font-semibold text-[#8b2e2e] shadow-xs transition hover:bg-[#fff4e8]"
+                >
+                  <Download className="size-4" />
+                  {secondaryLabel}
+                </TrackedPdfDownloadLink>
+              ) : (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="min-h-11 border-[#8b2e2e]/30 !bg-[#fffdf8] text-[#8b2e2e] hover:!bg-[#fff4e8]"
+                >
+                  <Link href={secondaryHref}>{secondaryLabel}</Link>
+                </Button>
+              )}
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[1.6rem] border border-[#8b2e2e]/15 bg-[#fffdf8] shadow-sm">
+          <div className="hidden overflow-hidden rounded-[1.6rem] border border-[#8b2e2e]/15 bg-[#fffdf8] shadow-sm lg:block">
             <img
               alt="Traditional Indian handcrafted rosewood harmonium with ivory keys and brass stops"
               className="aspect-video w-full object-cover"
@@ -98,6 +123,8 @@ export function HarmoniumSeoLandingPage({
           </div>
         </div>
       </section>
+
+      {childrenBeforeSections}
 
       <section className="px-4 py-14 sm:py-18">
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2">

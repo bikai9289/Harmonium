@@ -36,10 +36,35 @@ const nextConfig = {
     ],
   },
   async redirects() {
+    const publicLocaleRoutes = [
+      '/keyboard',
+      '/blog',
+      '/blog/:path*',
+      '/about',
+      '/contact',
+      '/privacy-policy',
+      '/terms-of-service',
+      '/online-harmonium',
+      '/virtual-harmonium',
+      '/harmonium-notes',
+      '/laptop-harmonium',
+      '/tutorial',
+      '/songs',
+      '/songs/:path*',
+      '/shruti-box',
+      '/online-flute',
+    ];
+
     return [
       // Use an explicit 301 (Next.js permanent: true defaults to 308).
       { source: '/notes', destination: '/harmonium-notes', statusCode: 301 },
       { source: '/en/notes', destination: '/harmonium-notes', statusCode: 301 },
+      { source: '/en', destination: '/', statusCode: 301 },
+      ...publicLocaleRoutes.map((route) => ({
+        source: `/en${route}`,
+        destination: route,
+        statusCode: 301,
+      })),
       {
         source: '/:path*',
         has: [

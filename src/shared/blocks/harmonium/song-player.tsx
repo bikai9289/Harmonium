@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Radio, RotateCcw, Square } from 'lucide-react';
 
+import {
+  trackFirstNotePlayed,
+  trackSongDemoPlayed,
+  trackTanpuraStarted,
+} from '@/shared/lib/analytics-events';
 import { cn } from '@/shared/lib/utils';
 
 import {
@@ -13,7 +18,11 @@ import {
 } from './constants';
 import { HarmoniumSong, SongNoteStep } from './songs-data';
 import { useHarmoniumPlayer } from './use-harmonium-player';
-import { DroneMode, useTanpuraDrone } from './use-tanpura-drone';
+import {
+  DroneMode,
+  primeTanpuraAudio,
+  useTanpuraDrone,
+} from './use-tanpura-drone';
 
 const NOTE_BY_ID = new Map(NOTE_KEYS.map((note) => [note.id, note]));
 
@@ -99,6 +108,7 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
       return;
     }
 
+    trackSongDemoPlayed(song.slug, 'full', speed);
     const sequence = song.lines.flatMap((line, lineIndex) =>
       line.steps.map((step, stepIndex) => ({
         lineIndex,
@@ -112,6 +122,7 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
   const handlePlayLine = (lineIndex: number) => {
     const line = song.lines[lineIndex];
     if (!line) return;
+    trackSongDemoPlayed(song.slug, 'line', speed);
     scheduleSequence(
       line.steps.map((step, stepIndex) => ({
         lineIndex,
@@ -122,6 +133,10 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
   };
 
   const handleTapNote = (note: NoteKey) => {
+    trackFirstNotePlayed('song_player', {
+      song_slug: song.slug,
+      note: note.sargam,
+    });
     void startNote(note);
     window.setTimeout(() => stopNote(note.id), 360);
   };
@@ -132,6 +147,10 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
       const note = getNoteKeyByInput(event.key);
       if (!note) return;
       event.preventDefault();
+      trackFirstNotePlayed('song_player', {
+        song_slug: song.slug,
+        input: 'keyboard',
+      });
       void startNote(note);
     };
 
@@ -211,11 +230,19 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
                   ? 'bg-[#c8633a] text-white'
                   : 'border border-[#8b2e2e]/20 bg-white text-[#6d5549]'
               )}
-              onClick={() =>
-                setDroneMode((cur) =>
-                  cur === 'off' ? 'sa-pa' : cur === 'sa-pa' ? 'sa-ma' : 'off'
-                )
-              }
+              onClick={() => {
+                primeTanpuraAudio();
+                setDroneMode((cur) => {
+                  const next: DroneMode =
+                    cur === 'off' ? 'sa-pa' : cur === 'sa-pa' ? 'sa-ma' : 'off';
+                  if (next !== 'off') {
+                    trackTanpuraStarted('song_player', next, {
+                      song_slug: song.slug,
+                    });
+                  }
+                  return next;
+                });
+              }}
               type="button"
             >
               <Radio className="size-3.5" />
@@ -284,6 +311,10 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
                       onPointerCancel={() => stopNote(note.id)}
                       onPointerDown={(event) => {
                         event.currentTarget.setPointerCapture(event.pointerId);
+                        trackFirstNotePlayed('song_player', {
+                          song_slug: song.slug,
+                          input: 'pointer',
+                        });
                         void startNote(note);
                       }}
                       onPointerLeave={() => stopNote(note.id)}
@@ -326,6 +357,10 @@ export function SongHarmoniumPlayer({ song }: { song: HarmoniumSong }) {
                       onPointerCancel={() => stopNote(note.id)}
                       onPointerDown={(event) => {
                         event.currentTarget.setPointerCapture(event.pointerId);
+                        trackFirstNotePlayed('song_player', {
+                          song_slug: song.slug,
+                          input: 'pointer',
+                        });
                         void startNote(note);
                       }}
                       onPointerLeave={() => stopNote(note.id)}

@@ -135,3 +135,21 @@ pre {
     }
   }
 }
+
+@media print {
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+
+  body:has([data-printable-sheet='true']) main > :not([data-printable-sheet='true']) {
+    display: none !important;
+  }
+
+  [data-printable-sheet='true'] {
+    border: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+}

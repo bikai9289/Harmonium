@@ -88,9 +88,8 @@ export default async function BlogPage({
     console.log('getting posts failed:', error);
   }
 
-  // build page sections
+  // build page sections (omit page.title so DynamicPage does not render a duplicate sr-only h1)
   const page: DynamicPage = {
-    title: t('page.title'),
     sections: {
       blog: {
         ...t.raw('page.sections.blog'),

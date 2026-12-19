@@ -1,6 +1,8 @@
 'use client';
 
-import { Download, Printer } from 'lucide-react';
+import { Download, FileText, Printer } from 'lucide-react';
+
+import { trackPdfDownloaded } from '@/shared/lib/analytics-events';
 
 import { NOTE_KEYS } from './constants';
 
@@ -43,10 +45,12 @@ const THAAT_REFERENCE = [
 
 export function SargamPdfSheet() {
   const handlePrintPdf = () => {
+    trackPdfDownloaded('sargam_cheat_sheet', 'print');
     window.print();
   };
 
   const handleDownloadTxt = () => {
+    trackPdfDownloaded('sargam_cheat_sheet', 'txt');
     const keyLines = NOTE_KEYS.map(
       (k) =>
         `${k.sargam.padEnd(6)} | Western: ${k.western.padEnd(3)} | Laptop Key: ${k.keycap} | MIDI: ${k.midi}`
@@ -91,7 +95,8 @@ export function SargamPdfSheet() {
   return (
     <section
       id="sargam-pdf"
-      className="border-t border-[#2a1f1a]/10 bg-white/85 px-4 py-14 sm:py-18"
+      data-printable-sheet="true"
+      className="border-t border-[#2a1f1a]/10 bg-white/85 px-4 py-12 sm:py-16"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -103,19 +108,28 @@ export function SargamPdfSheet() {
               Harmonium Sargam Notes PDF &amp; Keyboard Cheat Sheet
             </h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[#6d5549]">
-              Save or print this complete Sa Re Ga Ma harmonium notes chart with
-              western note equivalents, laptop QWERTY shortcuts, daily Alankar
-              drills, and major Thaat formulas.
+              Download the formatted A4 PDF or print this complete Sa Re Ga Ma
+              harmonium notes chart with western note equivalents, laptop QWERTY
+              shortcuts, daily Alankar drills, and major Thaat formulas.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 print:hidden">
-            <button
+            <a
+              href="/sheets/harmonium-sargam-notes-cheat-sheet.pdf"
+              download
+              onClick={() => trackPdfDownloaded('sargam_cheat_sheet', 'pdf')}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#8b2e2e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#6f2424]"
+            >
+              <FileText className="size-4" />
+              Download Free Sargam PDF
+            </a>
+            <button
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#8b2e2e]/25 bg-[#fffdf8] px-5 py-2.5 text-sm font-semibold text-[#8b2e2e] transition hover:bg-[#fff4e8]"
               onClick={handlePrintPdf}
               type="button"
             >
               <Printer className="size-4" />
-              Save / Print PDF
+              Print Cheat Sheet
             </button>
             <button
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#8b2e2e]/25 bg-[#fffdf8] px-5 py-2.5 text-sm font-semibold text-[#8b2e2e] transition hover:bg-[#fff4e8]"
@@ -123,7 +137,7 @@ export function SargamPdfSheet() {
               type="button"
             >
               <Download className="size-4" />
-              Download Cheat Sheet (.txt)
+              Download (.txt)
             </button>
           </div>
         </div>

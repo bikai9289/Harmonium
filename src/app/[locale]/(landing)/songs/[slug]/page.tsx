@@ -14,6 +14,7 @@ import {
   getHarmoniumSongBySlug,
   HARMONIUM_SONGS,
 } from '@/shared/blocks/harmonium/songs-data';
+import { TrackedPdfDownloadLink } from '@/shared/blocks/harmonium/tracked-download-link';
 import {
   absoluteUrl,
   createBreadcrumbJsonLd,
@@ -44,8 +45,11 @@ export async function generateMetadata({
     return {};
   }
 
+  const fullTitle = `${song.title} Harmonium Notes (Sargam) | Play Harmonium`;
+  const compactTitle = `${song.title} Harmonium Notes (Sargam)`;
+
   return getMetadata({
-    title: `${song.title} Harmonium Notes (Sargam) | Play Harmonium`,
+    title: fullTitle.length <= 65 ? fullTitle : compactTitle,
     description: SONG_STUDIES[song.slug]
       ? `${song.title} harmonium notes and Sargam practice excerpts with western pitches, slow demo playback, and a free downloadable PDF. Reference Sa = C4.`
       : song.description,
@@ -105,24 +109,24 @@ export default async function SongDetailPage({
       />
 
       <main className="min-h-screen bg-[#faf7f2] font-sans text-[#2a1f1a]">
-        <section className="border-b border-[#2a1f1a]/10 bg-white/75 px-4 pt-24 pb-10 sm:pt-28">
+        <section className="border-b border-[#2a1f1a]/10 bg-white/75 px-4 pt-20 pb-6 sm:pt-28 sm:pb-10">
           <div className="mx-auto max-w-6xl">
             <Link
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#8b2e2e] hover:underline"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#8b2e2e] hover:underline"
               href="/songs"
             >
               <ArrowLeft className="size-4" />
               All Harmonium Song Notes
             </Link>
 
-            <h1 className="mt-4 font-serif text-3xl leading-tight font-bold text-[#2a1f1a] sm:text-5xl">
+            <h1 className="mt-2 font-serif text-2xl leading-tight font-bold text-[#2a1f1a] sm:mt-4 sm:text-5xl">
               {song.title} — Harmonium Notes (Sa Re Ga Ma)
             </h1>
-            <p className="mt-3 max-w-3xl text-base leading-7 text-[#5d4a40]">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5d4a40] sm:mt-3 sm:text-base sm:leading-7">
               {song.description}
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold sm:mt-5">
               <span className="rounded-full border border-[#8b2e2e]/20 bg-[#fffdf8] px-3 py-1.5 text-[#8b2e2e]">
                 {song.artist}
               </span>
@@ -135,14 +139,30 @@ export default async function SongDetailPage({
               <span className="rounded-full border border-[#2a1f1a]/12 bg-white px-3 py-1.5 text-[#5d4a40]">
                 Difficulty: {song.difficulty}
               </span>
+              {study && (
+                <TrackedPdfDownloadLink
+                  href={`/sheets/songs/${song.slug}-harmonium-notes.pdf`}
+                  sheetType="song_sheet"
+                  slug={song.slug}
+                  className="inline-flex min-h-10 items-center rounded-full bg-[#8b2e2e] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6f2424] sm:ml-auto"
+                >
+                  Download {song.title} practice PDF
+                </TrackedPdfDownloadLink>
+              )}
             </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-6 sm:py-10">
+          <div className="mx-auto max-w-6xl">
+            <SongHarmoniumPlayer song={song} />
           </div>
         </section>
 
         {study && (
           <section
             aria-labelledby="song-sheet-heading"
-            className="border-b border-[#2a1f1a]/10 px-4 py-10"
+            className="border-t border-[#2a1f1a]/10 px-4 py-10"
           >
             <div className="mx-auto max-w-6xl space-y-5">
               <h2
@@ -152,18 +172,19 @@ export default async function SongDetailPage({
                 {song.title} Sargam Practice Sheet &amp; Free PDF
               </h2>
               <p className="max-w-3xl text-sm leading-7 text-[#5d4a40]">
-                These are short practice excerpts matching the demo below, not a
+                These are short practice excerpts matching the demo above, not a
                 complete song score. Middle Sa is C4 at transpose 0; upper and
                 lower notes are marked explicitly. Timings are milliseconds at
                 1x playback.
               </p>
-              <a
+              <TrackedPdfDownloadLink
                 href={`/sheets/songs/${song.slug}-harmonium-notes.pdf`}
-                download
+                sheetType="song_sheet"
+                slug={song.slug}
                 className="inline-flex min-h-11 items-center rounded-full bg-[#8b2e2e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#6f2424]"
               >
                 Download {song.title} practice PDF
-              </a>
+              </TrackedPdfDownloadLink>
               <p className="max-w-3xl text-sm leading-7 text-[#5d4a40]">
                 {study.focus}
               </p>
@@ -174,7 +195,7 @@ export default async function SongDetailPage({
                 >
                   <table className="w-full min-w-[32rem] text-left text-sm">
                     <caption className="mb-3 text-left font-semibold">
-                      {line.label} ? practice excerpt
+                      {line.label} — practice excerpt
                     </caption>
                     <thead>
                       <tr>
@@ -235,12 +256,6 @@ export default async function SongDetailPage({
             </div>
           </section>
         )}
-
-        <section className="px-4 py-10">
-          <div className="mx-auto max-w-6xl">
-            <SongHarmoniumPlayer song={song} />
-          </div>
-        </section>
 
         <section className="border-t border-[#2a1f1a]/10 bg-white/75 px-4 py-12">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2">

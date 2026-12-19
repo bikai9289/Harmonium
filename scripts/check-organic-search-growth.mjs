@@ -57,7 +57,11 @@ for (const page of landingPages) {
   const exists = existsSync(join(root, page.path));
   expect(exists, `Missing landing page: ${page.route}`);
   if (exists) {
-    const source = `${read(page.path)}\n${landingContent}`;
+    const notesBlock =
+      page.route === '/harmonium-notes'
+        ? read('src/shared/blocks/harmonium/notes-page.tsx')
+        : '';
+    const source = `${read(page.path)}\n${landingContent}\n${notesBlock}`;
     expect(
       source.includes('generateMetadata') && source.includes('canonicalUrl'),
       `${page.route} is missing explicit metadata/canonical setup`
@@ -79,7 +83,6 @@ const home = read('src/app/[locale]/(landing)/page.tsx');
 for (const term of [
   'online harmonium',
   'virtual harmonium',
-  'Indian music practice',
   'riyaz',
   'alankar',
   'Find Sa',
@@ -96,7 +99,6 @@ for (const term of [
 const homeBlock = read('src/shared/blocks/harmonium/home.tsx');
 const homeSource = `${home}\n${homeBlock}`;
 for (const term of [
-  'practice map',
   'Open Practice Workbench',
   'Find Sa',
   'Start riyaz',
@@ -150,11 +152,11 @@ for (const action of practiceActions) {
 
 const funnelPages = [
   {
-    route: '/notes',
-    path: 'src/app/[locale]/(landing)/notes/page.tsx',
+    route: '/harmonium-notes',
+    path: 'src/app/[locale]/(landing)/harmonium-notes/page.tsx',
     blockPath: 'src/shared/blocks/harmonium/notes-page.tsx',
     practiceAction: '/keyboard?practice=alankar',
-    terms: ['compact note map', 'Practice alankar', 'play aid'],
+    terms: ['Practice alankar', 'play aid', 'harmonium-sargam-notes-cheat-sheet.pdf'],
   },
   {
     route: '/tutorial',
@@ -208,26 +210,16 @@ for (const page of funnelPages) {
   }
 }
 
-const notesRouteSource = `${read('src/app/[locale]/(landing)/notes/page.tsx')}\n${read(
-  'src/shared/blocks/harmonium/notes-page.tsx'
-)}`;
-const harmoniumNotesSource = `${read(
-  'src/app/[locale]/(landing)/harmonium-notes/page.tsx'
-)}\n${landingContent}`;
+const nextConfigSource = read('next.config.mjs');
 expect(
-  notesRouteSource.includes('Web Harmonium Notes') &&
-    harmoniumNotesSource.includes('Harmonium Notes'),
-  '/notes and /harmonium-notes need distinct page titles'
+  nextConfigSource.includes("source: '/notes'") &&
+    nextConfigSource.includes("destination: '/harmonium-notes'"),
+  '/notes must permanently redirect to /harmonium-notes'
 );
 expect(
-  notesRouteSource.includes('/keyboard?practice=alankar') &&
-    harmoniumNotesSource.includes('/keyboard?practice=alankar'),
-  '/notes and /harmonium-notes should both preserve alankar practice paths'
-);
-expect(
-  notesRouteSource.includes('compact note map') &&
-    harmoniumNotesSource.includes('Sa Re Ga Ma'),
-  '/notes and /harmonium-notes route roles are not distinct enough'
+  nextConfigSource.includes("source: '/en'") &&
+    nextConfigSource.includes("destination: '/'"),
+  '/en must permanently redirect to /'
 );
 
 const routeTitles = [

@@ -20,6 +20,10 @@ import {
 } from 'lucide-react';
 
 import { Link } from '@/core/i18n/navigation';
+import {
+  trackFirstNotePlayed,
+  trackTanpuraStarted,
+} from '@/shared/lib/analytics-events';
 import { cn } from '@/shared/lib/utils';
 
 import {
@@ -34,7 +38,11 @@ import { MidiPanel } from './midi-panel';
 import { HARMONIUM_SONGS } from './songs-data';
 import { useHarmoniumPlayer } from './use-harmonium-player';
 import { useMidiKeyboard } from './use-midi-keyboard';
-import { DroneMode, useTanpuraDrone } from './use-tanpura-drone';
+import {
+  DroneMode,
+  primeTanpuraAudio,
+  useTanpuraDrone,
+} from './use-tanpura-drone';
 
 type HomeCopy = {
   title: string;
@@ -93,6 +101,19 @@ export function HarmoniumHome({
   const [droneMode, setDroneMode] = useState<DroneMode>('off');
   const [midiInputId, setMidiInputId] = useState('');
   const [showMoreControls, setShowMoreControls] = useState(false);
+  const [showMobileDeck, setShowMobileDeck] = useState(false);
+
+  const toggleDroneMode = () => {
+    primeTanpuraAudio();
+    setDroneMode((current) => {
+      const next: DroneMode =
+        current === 'off' ? 'sa-pa' : current === 'sa-pa' ? 'sa-ma' : 'off';
+      if (next !== 'off') {
+        trackTanpuraStarted('home', next);
+      }
+      return next;
+    });
+  };
 
   useTanpuraDrone({
     mode: droneMode,
@@ -204,6 +225,7 @@ export function HarmoniumHome({
       }
 
       event.preventDefault();
+      trackFirstNotePlayed('harmonium', { input: 'keyboard', note: note.sargam });
       void startNote(note);
     };
 
@@ -238,22 +260,22 @@ export function HarmoniumHome({
     <main className="bg-[#faf7f2] font-sans text-[#2a1f1a]">
       <section
         id="play"
-        className="border-b border-[#2a1f1a]/10 px-4 pt-20 pb-8 sm:pt-22"
+        className="border-b border-[#2a1f1a]/10 px-3 pt-18 pb-6 sm:px-4 sm:pt-22 sm:pb-8"
       >
-        <div className="mx-auto flex max-w-[1440px] min-w-0 flex-col gap-4">
+        <div className="mx-auto flex max-w-[1440px] min-w-0 flex-col gap-2.5 sm:gap-4">
           {serverHero ?? (
-            <div className="mx-auto min-w-0 max-w-5xl space-y-2.5 text-center">
-              <h1 className="font-serif text-3xl leading-[1.08] font-bold text-balance text-[#2a1f1a] sm:text-5xl lg:text-[46px]">
+            <div className="mx-auto max-w-5xl min-w-0 space-y-1.5 text-center sm:space-y-2.5">
+              <h1 className="font-serif text-2xl leading-[1.12] font-bold text-balance text-[#2a1f1a] sm:text-5xl sm:leading-[1.08] lg:text-[46px]">
                 {copy.title}
               </h1>
-              <p className="mx-auto max-w-3xl text-sm leading-6 text-pretty text-[#5d4a40] sm:text-base">
+              <p className="mx-auto max-w-3xl text-xs leading-5 text-pretty text-[#5d4a40] sm:text-base sm:leading-6">
                 {copy.description}
               </p>
-              <div className="mx-auto flex max-w-4xl flex-wrap justify-center gap-1.5">
+              <div className="scrollbar-hide mx-auto flex max-w-4xl flex-nowrap justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
                 {copy.useCases.map((item) => (
                   <span
                     key={item}
-                    className="rounded-full border border-[#c8633a]/20 bg-[#fffdf8] px-2.5 py-1 text-xs font-medium text-[#8b2e2e]"
+                    className="shrink-0 rounded-full border border-[#c8633a]/20 bg-[#fffdf8] px-2.5 py-0.5 text-[11px] font-medium text-[#8b2e2e] sm:py-1 sm:text-xs"
                   >
                     {item}
                   </span>
@@ -262,17 +284,79 @@ export function HarmoniumHome({
             </div>
           )}
 
-          <div className="flex flex-col rounded-[1.8rem] border border-[#c8925a]/35 bg-[linear-gradient(180deg,#5b2d1b_0%,#3a1b0f_100%)] p-3 shadow-[0_24px_70px_rgba(42,20,10,0.26)] sm:p-4">
-            <div className="mb-3 rounded-2xl border border-[#e3b57d]/20 bg-[#26120b]/85 px-2.5 py-2 text-[#f9efe4] shadow-inner">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-                <div className="flex items-center gap-1.5 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-2.5 py-1">
+          <div className="flex flex-col rounded-[1.5rem] border border-[#c8925a]/35 bg-[linear-gradient(180deg,#5b2d1b_0%,#3a1b0f_100%)] p-2.5 shadow-[0_24px_70px_rgba(42,20,10,0.26)] sm:rounded-[1.8rem] sm:p-4">
+            <div className="mb-2.5 rounded-2xl border border-[#e3b57d]/20 bg-[#26120b]/85 px-2.5 py-2 text-[#f9efe4] shadow-inner sm:mb-3">
+              {/* Mobile compact primary row keeps playable keys above the fold on 390x844 */}
+              <div className="flex items-center justify-between gap-2 sm:hidden">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    className={cn(
+                      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                      labelMode === 'sargam'
+                        ? 'border-[#e3b57d]/60 bg-[#8b2e2e] text-white'
+                        : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
+                    )}
+                    onClick={() =>
+                      setLabelMode((current) =>
+                        current === 'sargam' ? 'western' : 'sargam'
+                      )
+                    }
+                    type="button"
+                  >
+                    <Keyboard className="size-3.5 text-[#f3cfa0]" />
+                    {labelMode === 'sargam' ? 'Sargam' : 'Western'}
+                  </button>
+                  <button
+                    className={cn(
+                      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                      droneMode !== 'off'
+                        ? 'border-[#e3b57d] bg-[#c8633a] text-white'
+                        : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
+                    )}
+                    onClick={toggleDroneMode}
+                    type="button"
+                  >
+                    <Radio className="size-3.5 text-[#f3cfa0]" />
+                    Tanpura:{' '}
+                    {droneMode === 'off'
+                      ? 'Off'
+                      : droneMode === 'sa-pa'
+                        ? 'Sa–Pa'
+                        : 'Sa–Ma'}
+                  </button>
+                </div>
+
+                <button
+                  aria-expanded={showMobileDeck}
+                  className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/25 bg-[#3a1c11] px-3 py-1.5 text-xs font-semibold text-[#f9efe4] hover:bg-white/10"
+                  onClick={() => setShowMobileDeck((current) => !current)}
+                  type="button"
+                >
+                  <SlidersHorizontal className="size-3.5 text-[#e3b57d]" />
+                  Controls
+                  <ChevronDown
+                    className={cn(
+                      'size-3.5 transition-transform',
+                      showMobileDeck ? 'rotate-180' : ''
+                    )}
+                  />
+                </button>
+              </div>
+
+              <div
+                className={cn(
+                  'flex-wrap items-center gap-x-2 gap-y-2',
+                  showMobileDeck ? 'mt-2.5 flex border-t border-[#e3b57d]/15 pt-2.5 sm:mt-0 sm:border-t-0 sm:pt-0' : 'hidden sm:flex'
+                )}
+              >
+                <div className="flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-2.5 py-0.5 sm:min-h-9">
                   <SlidersHorizontal className="size-3.5 text-[#e3b57d]" />
                   <span className="text-[11px] font-semibold tracking-wider text-[#e3b57d] uppercase">
                     Oct
                   </span>
                   <button
                     aria-label="Decrease octave"
-                    className="size-6 rounded-full text-xs font-bold text-[#f9efe4] hover:bg-white/10"
+                    className="inline-flex size-9 items-center justify-center rounded-full text-sm font-bold text-[#f9efe4] hover:bg-white/10 sm:size-7 sm:text-xs"
                     onClick={() =>
                       setOctave((current) =>
                         Math.max(OCTAVE_OPTIONS[0].value, current - 1)
@@ -287,7 +371,7 @@ export function HarmoniumHome({
                   </span>
                   <button
                     aria-label="Increase octave"
-                    className="size-6 rounded-full text-xs font-bold text-[#f9efe4] hover:bg-white/10"
+                    className="inline-flex size-9 items-center justify-center rounded-full text-sm font-bold text-[#f9efe4] hover:bg-white/10 sm:size-7 sm:text-xs"
                     onClick={() =>
                       setOctave((current) =>
                         Math.min(
@@ -302,14 +386,14 @@ export function HarmoniumHome({
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1.5 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-2.5 py-1">
+                <div className="flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-2.5 py-0.5 sm:min-h-9">
                   <RotateCcw className="size-3.5 text-[#e3b57d]" />
                   <span className="text-[11px] font-semibold tracking-wider text-[#e3b57d] uppercase">
                     Trans
                   </span>
                   <button
                     aria-label="Decrease transpose"
-                    className="size-6 rounded-full text-xs font-bold text-[#f9efe4] hover:bg-white/10"
+                    className="inline-flex size-9 items-center justify-center rounded-full text-sm font-bold text-[#f9efe4] hover:bg-white/10 sm:size-7 sm:text-xs"
                     onClick={() =>
                       setTranspose((current) => Math.max(-6, current - 1))
                     }
@@ -322,7 +406,7 @@ export function HarmoniumHome({
                   </span>
                   <button
                     aria-label="Increase transpose"
-                    className="size-6 rounded-full text-xs font-bold text-[#f9efe4] hover:bg-white/10"
+                    className="inline-flex size-9 items-center justify-center rounded-full text-sm font-bold text-[#f9efe4] hover:bg-white/10 sm:size-7 sm:text-xs"
                     onClick={() =>
                       setTranspose((current) => Math.min(6, current + 1))
                     }
@@ -332,12 +416,12 @@ export function HarmoniumHome({
                   </button>
                 </div>
 
-                <div className="flex items-center rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] p-0.5">
+                <div className="flex min-h-10 items-center rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] p-0.5 sm:min-h-9">
                   {(['single', 'double'] as const).map((value) => (
                     <button
                       key={value}
                       className={cn(
-                        'rounded-full px-3 py-1 text-xs font-semibold capitalize transition',
+                        'min-h-9 rounded-full px-3 py-1 text-xs font-semibold capitalize transition sm:min-h-7',
                         reedMode === value
                           ? 'bg-[#c8633a] text-white shadow-sm'
                           : 'text-[#e8d5c4] hover:bg-white/10'
@@ -352,20 +436,12 @@ export function HarmoniumHome({
 
                 <button
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                    'hidden min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
                     droneMode !== 'off'
                       ? 'border-[#e3b57d] bg-[#c8633a] text-white'
                       : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
                   )}
-                  onClick={() =>
-                    setDroneMode((current) =>
-                      current === 'off'
-                        ? 'sa-pa'
-                        : current === 'sa-pa'
-                          ? 'sa-ma'
-                          : 'off'
-                    )
-                  }
+                  onClick={toggleDroneMode}
                   type="button"
                 >
                   <Radio className="size-3.5 text-[#f3cfa0]" />
@@ -379,7 +455,7 @@ export function HarmoniumHome({
 
                 <button
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                    'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:min-h-9',
                     reverbEnabled
                       ? 'border-[#e3b57d] bg-[#c8633a] text-white'
                       : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
@@ -393,7 +469,7 @@ export function HarmoniumHome({
 
                 <button
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                    'hidden min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition sm:inline-flex',
                     labelMode === 'sargam'
                       ? 'border-[#e3b57d]/60 bg-[#8b2e2e] text-white'
                       : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
@@ -409,7 +485,7 @@ export function HarmoniumHome({
                   {labelMode === 'sargam' ? 'Sargam' : 'Western'}
                 </button>
 
-                <div className="flex items-center gap-2 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-3 py-1.5">
+                <div className="flex min-h-10 items-center gap-2 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-3 py-1.5 sm:min-h-9">
                   <Volume2 className="size-3.5 text-[#e3b57d]" />
                   <input
                     aria-label="Volume"
@@ -426,13 +502,13 @@ export function HarmoniumHome({
                 <div className="ml-auto flex items-center gap-2">
                   <Link
                     href="/songs"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e3b57d]/35 bg-[#e3b57d]/15 px-3 py-1.5 text-xs font-semibold text-[#f9efe4] transition hover:bg-[#e3b57d]/25"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#e3b57d]/35 bg-[#e3b57d]/15 px-3 py-1.5 text-xs font-semibold text-[#f9efe4] transition hover:bg-[#e3b57d]/25 sm:min-h-9"
                   >
                     <Music2 className="size-3.5 text-[#f3cfa0]" />
                     27 Song Notes
                   </Link>
                   <button
-                    className="inline-flex items-center gap-1 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-3 py-1.5 text-xs font-semibold text-[#e8d5c4] hover:bg-white/10"
+                    className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/20 bg-[#3a1c11] px-3 py-1.5 text-xs font-semibold text-[#e8d5c4] hover:bg-white/10 sm:min-h-9"
                     onClick={() => setShowMoreControls((current) => !current)}
                     type="button"
                   >
@@ -491,6 +567,10 @@ export function HarmoniumHome({
                             event.currentTarget.setPointerCapture(
                               event.pointerId
                             );
+                            trackFirstNotePlayed('harmonium', {
+                              input: 'pointer',
+                              note: note.sargam,
+                            });
                             void startNote(note);
                           }}
                           onPointerLeave={() => stopNote(note.id)}
@@ -540,6 +620,10 @@ export function HarmoniumHome({
                             event.currentTarget.setPointerCapture(
                               event.pointerId
                             );
+                            trackFirstNotePlayed('harmonium', {
+                              input: 'pointer',
+                              note: note.sargam,
+                            });
                             void startNote(note);
                           }}
                           onPointerLeave={() => stopNote(note.id)}
