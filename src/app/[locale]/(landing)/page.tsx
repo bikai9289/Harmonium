@@ -500,14 +500,14 @@ export default async function LandingPage({
   };
 
   const serverHero = (
-    <div className="mx-auto max-w-5xl min-w-0 space-y-1.5 text-center sm:space-y-2.5">
+    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-1.5 text-center sm:space-y-2.5">
       <h1 className="font-serif text-2xl leading-[1.12] font-bold text-balance text-[#2a1f1a] sm:text-5xl sm:leading-[1.08] lg:text-[46px]">
         {pageCopy.title}
       </h1>
       <p className="mx-auto max-w-3xl text-xs leading-5 text-pretty text-[#5d4a40] sm:text-base sm:leading-6">
         {pageCopy.description}
       </p>
-      <div className="scrollbar-hide mx-auto flex max-w-4xl flex-nowrap justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+      <div className="scrollbar-hide mx-auto flex w-full max-w-4xl flex-nowrap justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
         {pageCopy.useCases.map((item) => (
           <span
             key={item}

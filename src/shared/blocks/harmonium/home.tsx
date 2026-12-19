@@ -264,14 +264,14 @@ export function HarmoniumHome({
       >
         <div className="mx-auto flex max-w-[1440px] min-w-0 flex-col gap-2.5 sm:gap-4">
           {serverHero ?? (
-            <div className="mx-auto max-w-5xl min-w-0 space-y-1.5 text-center sm:space-y-2.5">
+            <div className="mx-auto w-full max-w-5xl min-w-0 space-y-1.5 text-center sm:space-y-2.5">
               <h1 className="font-serif text-2xl leading-[1.12] font-bold text-balance text-[#2a1f1a] sm:text-5xl sm:leading-[1.08] lg:text-[46px]">
                 {copy.title}
               </h1>
               <p className="mx-auto max-w-3xl text-xs leading-5 text-pretty text-[#5d4a40] sm:text-base sm:leading-6">
                 {copy.description}
               </p>
-              <div className="scrollbar-hide mx-auto flex max-w-4xl flex-nowrap justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+              <div className="scrollbar-hide mx-auto flex w-full max-w-4xl flex-nowrap justify-start gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
                 {copy.useCases.map((item) => (
                   <span
                     key={item}
@@ -287,11 +287,11 @@ export function HarmoniumHome({
           <div className="flex flex-col rounded-[1.5rem] border border-[#c8925a]/35 bg-[linear-gradient(180deg,#5b2d1b_0%,#3a1b0f_100%)] p-2.5 shadow-[0_24px_70px_rgba(42,20,10,0.26)] sm:rounded-[1.8rem] sm:p-4">
             <div className="mb-2.5 rounded-2xl border border-[#e3b57d]/20 bg-[#26120b]/85 px-2.5 py-2 text-[#f9efe4] shadow-inner sm:mb-3">
               {/* Mobile compact primary row keeps playable keys above the fold on 390x844 */}
-              <div className="flex items-center justify-between gap-2 sm:hidden">
+              <div className="flex items-center justify-between gap-1.5 sm:hidden">
                 <div className="flex items-center gap-1.5">
                   <button
                     className={cn(
-                      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                      'inline-flex min-h-10 items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition',
                       labelMode === 'sargam'
                         ? 'border-[#e3b57d]/60 bg-[#8b2e2e] text-white'
                         : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
@@ -303,12 +303,12 @@ export function HarmoniumHome({
                     }
                     type="button"
                   >
-                    <Keyboard className="size-3.5 text-[#f3cfa0]" />
+                    <Keyboard className="size-3.5 shrink-0 text-[#f3cfa0]" />
                     {labelMode === 'sargam' ? 'Sargam' : 'Western'}
                   </button>
                   <button
                     className={cn(
-                      'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                      'inline-flex min-h-10 items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition',
                       droneMode !== 'off'
                         ? 'border-[#e3b57d] bg-[#c8633a] text-white'
                         : 'border-[#e3b57d]/20 bg-[#3a1c11] text-[#f9efe4] hover:bg-white/10'
@@ -316,7 +316,7 @@ export function HarmoniumHome({
                     onClick={toggleDroneMode}
                     type="button"
                   >
-                    <Radio className="size-3.5 text-[#f3cfa0]" />
+                    <Radio className="size-3.5 shrink-0 text-[#f3cfa0]" />
                     Tanpura:{' '}
                     {droneMode === 'off'
                       ? 'Off'
@@ -328,11 +328,11 @@ export function HarmoniumHome({
 
                 <button
                   aria-expanded={showMobileDeck}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/25 bg-[#3a1c11] px-3 py-1.5 text-xs font-semibold text-[#f9efe4] hover:bg-white/10"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[#e3b57d]/25 bg-[#3a1c11] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[#f9efe4] hover:bg-white/10"
                   onClick={() => setShowMobileDeck((current) => !current)}
                   type="button"
                 >
-                  <SlidersHorizontal className="size-3.5 text-[#e3b57d]" />
+                  <SlidersHorizontal className="size-3.5 shrink-0 text-[#e3b57d]" />
                   Controls
                   <ChevronDown
                     className={cn(
